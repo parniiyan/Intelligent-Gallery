@@ -1,6 +1,6 @@
 # ADR-003: APK Size & Model Packaging
 
-- **Status:** Proposed (Awaiting Approval)
+- **Status:** Approved — **Option A (Thin APK + First-Launch Model Download)**
 - **Selection:** Pick **one** option.
 
 ## Context

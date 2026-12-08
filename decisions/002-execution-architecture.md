@@ -1,6 +1,6 @@
 # ADR-002: Execution Architecture (Local vs. API vs. Hybrid)
 
-- **Status:** Proposed (Awaiting Approval)
+- **Status:** Approved — **Option A (Hybrid: Pre-computed Gallery Index + On-Device Query Inference)**
 - **Selection:** Pick **one** option.
 
 ## Context

@@ -1,6 +1,6 @@
 # ADR-001: App Stack & Target Device
 
-- **Status:** Proposed (Awaiting Approval)
+- **Status:** Approved — **Option A (Native Kotlin + Jetpack Compose)**
 - **Selection:** Pick **one** option.
 
 ## Context
