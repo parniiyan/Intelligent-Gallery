@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "dataset_version": "1.0.0",
-  "status": "draft_for_review",
+  "status": "approved_locked",
   "annotation_rules": [
     "Relevance is determined strictly by actual image content and query meaning, not filename or source category.",
     "The identical ground truth is used to evaluate every candidate model.",
@@ -143,7 +143,7 @@
     {
       "id": "R17",
       "en": "freshly baked bread and cake dessert",
-      "fa": "نان تازه و کیک دسر",
+      "fa": "نان تازه و دسر کیک",
       "relevant_ids": ["img_036", "img_038", "img_039", "img_040"],
       "type": "object",
       "ambiguous": true,
@@ -160,7 +160,7 @@
     {
       "id": "R19",
       "en": "road cycling race with bicycles",
-      "fa": "مسابقه دوچرخه‌سواری جاده",
+      "fa": "مسابقه دوچرخه‌سواری در جاده",
       "relevant_ids": ["img_043", "img_044"],
       "type": "activity",
       "ambiguous": false

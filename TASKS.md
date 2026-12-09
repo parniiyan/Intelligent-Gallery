@@ -27,9 +27,9 @@
 - [x] **Checkpoint 2 Review**
 
 ## Milestone 3: Multilingual Benchmark, Model Selection (ADR-004) & ONNX Export
-- [/] Create `eval/queries_fa_en.json` with documented ground-truth annotation rules, split into **Retrieval Queries** (~20–25 paired FA/EN) and **No-Match Queries** (~5–8 paired FA/EN) *(pause for user review before locking)*
-- [ ] Document exact model-specific preprocessing configs and verify exact checkpoint licenses & GitHub Releases redistribution rights for all candidate models + tokenizers
-- [ ] Implement `eval/benchmark.py` comparing Approach A (native multilingual encoder) vs. Approach B (FA→EN translation + English encoder, including end-to-end translation quality & latency), evaluating Retrieval (Recall@1/5/10, MRR, EN/FA gap) and No-Match (false-positive rate, threshold calibration) separately
+- [x] Create `eval/queries_fa_en.json` with documented ground-truth annotation rules, split into **Retrieval Queries** (~20–25 paired FA/EN) and **No-Match Queries** (~5–8 paired FA/EN) *(pause for user review before locking)*
+- [/] Document exact model-specific preprocessing configs and verify exact checkpoint licenses & GitHub Releases redistribution rights for all candidate models + tokenizers
+- [/] Implement `eval/benchmark.py` comparing Approach A (native multilingual encoder) vs. Approach B (FA→EN translation + English encoder, including end-to-end translation quality & latency), evaluating Retrieval (Recall@1/5/10, MRR, EN/FA gap) and No-Match (false-positive rate, threshold calibration) separately
 - [ ] Export candidate models to ONNX, verify operator compatibility with `onnxruntime-android`, confirm shared text/image embedding space, and measure FP32 vs. FP16/INT8 quantization degradation
 - [ ] Record full reproducible runs and failure examples in `eval/EXPERIMENTS.md` and `eval/results.md`
 - [ ] Create `decisions/004-winning-model-selection.md` balancing quality, FA-EN parity, Android latency/RAM, model size, quantization delta, and licensing; get user approval
