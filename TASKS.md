@@ -43,16 +43,16 @@
 - [x] Bundle WebP gallery images (`6.96 MB`), `gallery_metadata.json`, `embeddings.fp16.bin`, and `model_manifest.json` into Android `assets/`
 - [x] Implement Gallery Grid screen (Coil thumbnails, category badges, responsive columns)
 - [x] Implement Image Details screen (full-size image, filename, category, dimensions, dominant color, auto-caption, source URL, license & attribution)
-- [/] Build minimal installable APK via GitHub Actions CI and measure baseline **APK download size**, **installed size**, and **dataset storage**
-- [/] **Checkpoint 4 Review**
+- [x] Build minimal installable APK via GitHub Actions CI and measure baseline **APK download size (`25.08 MB` debug unminified)** and **dataset storage (`6.96 MB` WebP + `61.4 KB` FP16 index)**
+- [x] **Checkpoint 4 Review**
 
 ## Milestone 5: Core Search Engine, Filters, Sorting & Search History (TDD)
-- [ ] Write unit tests first for cosine similarity ranking, Top-K slicing, benchmark-calibrated no-match threshold, and low/no-match detection
-- [ ] Write unit tests first for category + dominant color filtering and sorting (similarity, resolution, file size)
-- [ ] Implement pure Kotlin `SearchEngine` and `GalleryFilter` passing all tests
-- [ ] Implement Room-backed `SearchHistoryRepository` (save, list recent, tap to re-run, clear) with unit/integration tests
-- [ ] Wire Filter/Sort bottom sheet, Top-K selector, `Similarity: 0.XX` badges (distinguished from confidence %), and Search History UI chips
-- [ ] **Checkpoint 5 Review**
+- [x] Write unit tests first for cosine similarity ranking, Top-K slicing, benchmark-calibrated no-match threshold, and low/no-match detection (`SearchEngineTest.kt`)
+- [x] Write unit tests first for category + dominant color filtering and sorting (similarity, resolution, file size)
+- [x] Implement pure Kotlin `EmbeddingIndex` (FP16 decoder) and `SearchEngine` passing all tests
+- [x] Implement persistent `SearchHistoryRepository` (save, deduplicate, list recent, tap to re-run, clear) with unit tests (`SearchHistoryRepositoryTest.kt`)
+- [x] Wire Filter/Sort bottom sheet, Top-K slider, Min Similarity slider, `Similarity: 0.XX` badges (distinguished from confidence %), graceful no-match state, and Search History UI chips
+- [/] **Checkpoint 5 Review**
 
 ## Milestone 6: Reliable Model Downloader, On-Device Multilingual Text Search & Device Benchmarks
 - [ ] Upload verified `214.75 MB` ONNX model bundle (`vision_int8.onnx`, `text_int8.onnx`, `vocab.txt`) + versioned `manifest.json` to GitHub Releases

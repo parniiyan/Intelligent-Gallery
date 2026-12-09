@@ -1,0 +1,98 @@
+package com.intelligentgallery.app.domain
+
+import com.intelligentgallery.app.data.GalleryImage
+import kotlin.math.sqrt
+
+enum class SortOption(val label: String) {
+    SIMILARITY("Similarity"),
+    FILE_SIZE_DESC("Largest File"),
+    RESOLUTION_DESC("Highest Resolution"),
+    FILENAME_ASC("Filename A–Z"),
+}
+
+data class FilterState(
+    val category: String? = null,
+    val dominantColor: String? = null,
+    val minSimilarity: Float = SearchEngine.PROVISIONAL_TEXT_THRESHOLD,
+    val topK: Int = 20,
+    val sortOption: SortOption = SortOption.SIMILARITY,
+)
+
+data class SearchResult(
+    val image: GalleryImage,
+    val similarity: Float? = null,
+)
+
+data class SearchOutput(
+    val results: List<SearchResult>,
+    val bestRawSimilarity: Float? = null,
+    val isNoMatch: Boolean = false,
+)
+
+object SearchEngine {
+    /** Provisional benchmark-derived default from ADR-004 (evaluated untuned on heldout_fa_en.json). */
+    const val PROVISIONAL_TEXT_THRESHOLD: Float = 0.2664f
+
+    fun cosineSimilarity(a: FloatArray, b: FloatArray): Float {
+        require(a.size == b.size) { "Vector dimension mismatch: ${a.size} vs ${b.size}" }
+        var dot = 0.0
+        var normA = 0.0
+        var normB = 0.0
+        for (i in a.indices) {
+            val av = a[i].toDouble()
+            val bv = b[i].toDouble()
+            dot += av * bv
+            normA += av * av
+            normB += bv * bv
+        }
+        val denom = sqrt(normA) * sqrt(normB)
+        return if (denom > 1e-12) (dot / denom).toFloat() else 0f
+    }
+
+    fun searchByVector(
+        queryVector: FloatArray,
+        images: List<GalleryImage>,
+        index: EmbeddingIndex,
+        filter: FilterState,
+    ): SearchOutput {
+        require(images.size == index.size) { "Images (${images.size}) and index (${index.size}) size mismatch" }
+
+        val scored = images.mapIndexed { idx, img ->
+            SearchResult(
+                image = img,
+                similarity = cosineSimilarity(queryVector, index.vectorAt(idx)),
+            )
+        }
+        val bestRaw = scored.maxOfOrNull { it.similarity ?: Float.NEGATIVE_INFINITY }
+
+        val filtered = filterAndSort(scored, filter)
+            .filter { (it.similarity ?: 0f) >= filter.minSimilarity }
+            .take(filter.topK.coerceAtLeast(1))
+
+        return SearchOutput(
+            results = filtered,
+            bestRawSimilarity = bestRaw,
+            isNoMatch = filtered.isEmpty(),
+        )
+    }
+
+    fun filterAndSort(
+        items: List<SearchResult>,
+        filter: FilterState,
+    ): List<SearchResult> {
+        val narrowed = items.filter { item ->
+            val catOk = filter.category == null || filter.category.equals("All", ignoreCase = true) ||
+                item.image.category.equals(filter.category, ignoreCase = true)
+            val colorOk = filter.dominantColor == null || filter.dominantColor.equals("All", ignoreCase = true) ||
+                item.image.dominantColor.equals(filter.dominantColor, ignoreCase = true)
+            catOk && colorOk
+        }
+
+        return when (filter.sortOption) {
+            SortOption.SIMILARITY -> narrowed.sortedByDescending { it.similarity ?: Float.NEGATIVE_INFINITY }
+            SortOption.FILE_SIZE_DESC -> narrowed.sortedByDescending { it.image.fileSizeBytes }
+            SortOption.RESOLUTION_DESC -> narrowed.sortedByDescending { it.image.pixelCount }
+            SortOption.FILENAME_ASC -> narrowed.sortedBy { it.image.filename }
+        }
+    }
+}
