@@ -18,13 +18,13 @@
 - [x] Record full provenance per image: original URL, source platform, author/creator, exact license/terms, attribution requirements, retrieval date, modified flag, and exact modifications
 - [x] Write preprocessing script (`pipeline/preprocess.py`) to resize/convert images to WebP (<=1024px), record dimensions & file size, and extract dominant color labels/hex
 - [x] Auto-generate `SOURCES.md` from verified licensing metadata and validate dataset integrity (60 readable images, 0 missing/unclear licenses, balanced categories)
-- [/] **Checkpoint 1 Review**
+- [x] **Checkpoint 1 Review**
 
 ## Milestone 2: Automatic Image Captioning & Quality Log
-- [ ] Write offline captioning script (`pipeline/generate_captions.py`) using a free open-source captioning model and log its exact checkpoint, version, and license
-- [ ] Populate auto-generated captions into `dataset/metadata.json` for all 60 images
-- [ ] Generate `eval/caption_evaluation.md` comparing generated captions vs. actual image content (accuracy, omissions, hallucinations, failure examples)
-- [ ] **Checkpoint 2 Review**
+- [x] Write offline captioning script (`pipeline/generate_captions.py`) using a free open-source captioning model and log its exact checkpoint, version, and license
+- [x] Populate auto-generated captions into `dataset/metadata.json` for all 60 images
+- [x] Generate `eval/caption_evaluation.md` comparing generated captions vs. actual image content (accuracy, omissions, hallucinations, failure examples)
+- [/] **Checkpoint 2 Review**
 
 ## Milestone 3: Multilingual Benchmark, Model Selection (ADR-004) & ONNX Export
 - [ ] Create `eval/queries_fa_en.json` with documented ground-truth annotation rules, split into **Retrieval Queries** (~20–25 paired FA/EN) and **No-Match Queries** (~5–8 paired FA/EN) *(pause for user review before locking)*
