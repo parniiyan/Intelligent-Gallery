@@ -2,7 +2,7 @@
   "model_bundle_version": "1.0.0",
   "embedding_dim": 512,
   "embeddings_file": "dataset/embeddings.fp16.bin",
-  "embeddings_sha256": "dd793fbf403daa58e0152ef8e0487eb335dfcf68c820c7fc236be16ebd6b500b",
+  "embeddings_sha256": "0aac455f2d563b897a4eff6b7b9f1b683b0a8def6222e01775a427adf1017efc",
   "preprocessing": {
     "image_resize_shortest_edge": 224,
     "image_interpolation": "bicubic",
@@ -70,12 +70,12 @@
           "similarity": 0.26451
         },
         {
-          "image_id": "img_046",
-          "similarity": 0.25484
-        },
-        {
           "image_id": "img_023",
           "similarity": 0.23674
+        },
+        {
+          "image_id": "img_046",
+          "similarity": 0.23236
         }
       ]
     },
@@ -133,16 +133,16 @@
           "similarity": 0.27681
         },
         {
-          "image_id": "img_046",
-          "similarity": 0.24342
-        },
-        {
           "image_id": "img_045",
           "similarity": 0.2425
         },
         {
           "image_id": "img_023",
           "similarity": 0.24225
+        },
+        {
+          "image_id": "img_006",
+          "similarity": 0.23265
         }
       ]
     },
@@ -347,8 +347,8 @@
           "similarity": 0.73907
         },
         {
-          "image_id": "img_046",
-          "similarity": 0.71769
+          "image_id": "img_006",
+          "similarity": 0.71186
         }
       ]
     },

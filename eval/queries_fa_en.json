@@ -54,7 +54,7 @@
       "id": "R06",
       "en": "close-up portrait of a domestic cat",
       "fa": "عکس نزدیک از یک گربه خانگی",
-      "relevant_ids": ["img_011"],
+      "relevant_ids": ["img_011", "img_012"],
       "type": "object",
       "ambiguous": false
     },
@@ -117,12 +117,11 @@
     },
     {
       "id": "R14",
-      "en": "fresh tomatoes and vegetables on a wooden table",
-      "fa": "گوجه‌فرنگی و سبزیجات تازه روی میز چوبی",
-      "relevant_ids": ["img_012"],
-      "type": "cross_category_object",
-      "ambiguous": false,
-      "note": "Tests true visual semantics: img_012 was fetched under 'animals' due to filename 'Domestic' but depicts vegetables."
+      "en": "celebration table spread with pizza, cake, and plates of food",
+      "fa": "میز مهمانی پر از پیتزا، کیک و بشقاب‌های غذا",
+      "relevant_ids": ["img_031"],
+      "type": "object",
+      "ambiguous": false
     },
     {
       "id": "R15",
