@@ -15,6 +15,7 @@ data class GalleryImage(
     val id: String,
     val filename: String,
     val category: String,
+    val categories: List<String> = emptyList(),
     val width: Int,
     val height: Int,
     @SerialName("file_size_bytes") val fileSizeBytes: Long,
@@ -39,6 +40,9 @@ data class GalleryImage(
 
     val imageModel: Any
         get() = localFilePath?.let { java.io.File(it) } ?: assetUri
+
+    val allCategories: List<String>
+        get() = (if (categories.isNotEmpty()) categories else listOf(category)).distinct()
 
     val pixelCount: Long
         get() = width.toLong() * height.toLong()

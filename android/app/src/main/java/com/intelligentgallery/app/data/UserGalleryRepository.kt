@@ -52,7 +52,7 @@ class UserGalleryRepository(
 
     fun saveUserBitmapAndEntry(
         bitmap: Bitmap,
-        category: String,
+        categories: List<String>,
         caption: String,
         embedding: FloatArray,
     ): GalleryImage {
@@ -90,16 +90,20 @@ class UserGalleryRepository(
         val height = resized.height
         if (resized !== bitmap) resized.recycle()
 
+        val cleanCats = categories.map { it.trim().lowercase() }.filter { it.isNotBlank() }.distinct()
+            .ifEmpty { listOf("personal") }
+
         val image = GalleryImage(
             id = id,
             filename = filename,
-            category = category.trim().lowercase().ifBlank { "personal" },
+            category = cleanCats.first(),
+            categories = cleanCats,
             width = width,
             height = height,
             fileSizeBytes = outFile.length(),
             dominantColor = colorLabel,
             dominantColorHex = colorHex,
-            caption = caption.trim().ifBlank { "User-added photo from device." },
+            caption = caption.trim().ifBlank { "A $colorLabel ${cleanCats.joinToString(" & ")} photo." },
             sourcePlatform = "Device Gallery",
             originalUrl = "",
             author = "Device User",
@@ -108,7 +112,7 @@ class UserGalleryRepository(
             attributionText = "Added locally by user",
             retrievedAt = LocalDate.now().toString(),
             modified = true,
-            modifications = "Resized to <=1024px longest edge, converted to WebP (q=80), embedded on-device with vision_int8.onnx",
+            modifications = "Resized to <=1024px longest edge, converted to WebP (q=80), auto-tagged & embedded on-device with vision_int8.onnx",
             localFilePath = outFile.absolutePath,
             isUserAdded = true,
         )

@@ -38,8 +38,10 @@ import com.intelligentgallery.app.data.GalleryRepository
 import com.intelligentgallery.app.data.SearchHistoryRepository
 import com.intelligentgallery.app.data.SharedPrefsHistoryStorage
 import com.intelligentgallery.app.data.UserGalleryRepository
+import com.intelligentgallery.app.domain.DominantColorExtractor
 import com.intelligentgallery.app.domain.EmbeddingIndex
 import com.intelligentgallery.app.domain.FilterState
+import com.intelligentgallery.app.domain.OnDevicePhotoTagger
 import com.intelligentgallery.app.domain.SearchEngine
 import com.intelligentgallery.app.domain.SearchOutput
 import com.intelligentgallery.app.domain.SearchResult
@@ -51,7 +53,6 @@ import com.intelligentgallery.app.ml.ModelManifest
 import com.intelligentgallery.app.ml.OnnxTextEncoder
 import com.intelligentgallery.app.ml.OnnxVisionEncoder
 import com.intelligentgallery.app.ml.QueryPromptFormatter
-import com.intelligentgallery.app.ui.AddUserPhotoDialog
 import com.intelligentgallery.app.ui.GalleryGridScreen
 import com.intelligentgallery.app.ui.ImageDetailScreen
 import com.intelligentgallery.app.ui.theme.IntelligentGalleryTheme
@@ -120,9 +121,6 @@ private fun IntelligentGalleryApp(
     var embeddingIndex by remember { mutableStateOf<EmbeddingIndex?>(null) }
     var recentQueries by remember { mutableStateOf(historyRepository.getRecentQueries()) }
 
-    var pendingAddPhotoUri by remember { mutableStateOf<Uri?>(null) }
-    var isIndexingUserPhoto by remember { mutableStateOf(false) }
-
     var activeModelDir by remember { mutableStateOf(downloadManager.activeBundleDir(manifest)) }
     var textEncoder by remember { mutableStateOf<OnnxTextEncoder?>(null) }
     var visionEncoder by remember { mutableStateOf<OnnxVisionEncoder?>(null) }
@@ -175,7 +173,52 @@ private fun IntelligentGalleryApp(
     val addPhotoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
     ) { uri: Uri? ->
-        if (uri != null) pendingAddPhotoUri = uri
+        if (uri == null) return@rememberLauncherForActivityResult
+        val encoder = visionEncoder ?: return@rememberLauncherForActivityResult
+        val bImgs = baseImages ?: return@rememberLauncherForActivityResult
+        val bIdx = baseIndex ?: return@rememberLauncherForActivityResult
+        isSearching = true
+        scope.launch {
+            val result = runCatching {
+                withContext(Dispatchers.Default) {
+                    val bmp = decodeSoftwareBitmap(context, uri)
+                    try {
+                        val (vec, encodeMs) = encoder.encode(bmp)
+                        val (domColor, _) = DominantColorExtractor.extractFromBitmap(bmp)
+                        val autoTag = OnDevicePhotoTagger.tagPhoto(
+                            embedding = vec,
+                            dominantColor = domColor,
+                            galleryImages = bImgs,
+                            galleryIndex = bIdx,
+                        )
+                        userGalleryRepository.saveUserBitmapAndEntry(
+                            bitmap = bmp,
+                            categories = autoTag.categories,
+                            caption = autoTag.caption,
+                            embedding = vec,
+                        )
+                        val (userImgs, userVecs) = userGalleryRepository.loadAll()
+                        Triple(bImgs + userImgs, bIdx.append(userVecs), encodeMs)
+                    } finally {
+                        bmp.recycle()
+                    }
+                }
+            }
+            isSearching = false
+            result.onSuccess { (newImgs, newIdx, encodeMs) ->
+                images = newImgs
+                embeddingIndex = newIdx
+                filter = filter.copy(topK = maxOf(filter.topK, newImgs.size))
+                diagnostics = diagnostics.copy(
+                    visionModelLoadMs = encoder.loadTimeMs,
+                    coldVisionLatencyMs = diagnostics.coldVisionLatencyMs ?: encodeMs,
+                    lastVisionLatencyMs = encodeMs,
+                    nativeHeapMb = currentHeapMb(),
+                )
+            }.onFailure { err ->
+                downloadError = "Failed to add photo: ${err.message}"
+            }
+        }
     }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
@@ -431,54 +474,5 @@ private fun IntelligentGalleryApp(
                 )
             }
         }
-    }
-
-    pendingAddPhotoUri?.let { uri ->
-        AddUserPhotoDialog(
-            photoUri = uri,
-            isIndexing = isIndexingUserPhoto,
-            onConfirm = { category, caption ->
-                val encoder = visionEncoder ?: return@AddUserPhotoDialog
-                isIndexingUserPhoto = true
-                scope.launch {
-                    val result = runCatching {
-                        withContext(Dispatchers.Default) {
-                            val bmp = decodeSoftwareBitmap(context, uri)
-                            try {
-                                val (vec, encodeMs) = encoder.encode(bmp)
-                                userGalleryRepository.saveUserBitmapAndEntry(
-                                    bitmap = bmp,
-                                    category = category,
-                                    caption = caption,
-                                    embedding = vec,
-                                )
-                                val (userImgs, userVecs) = userGalleryRepository.loadAll()
-                                val bImgs = checkNotNull(baseImages)
-                                val bIdx = checkNotNull(baseIndex)
-                                Triple(bImgs + userImgs, bIdx.append(userVecs), encodeMs)
-                            } finally {
-                                bmp.recycle()
-                            }
-                        }
-                    }
-                    isIndexingUserPhoto = false
-                    pendingAddPhotoUri = null
-                    result.onSuccess { (newImgs, newIdx, encodeMs) ->
-                        images = newImgs
-                        embeddingIndex = newIdx
-                        filter = filter.copy(topK = maxOf(filter.topK, newImgs.size))
-                        diagnostics = diagnostics.copy(
-                            visionModelLoadMs = encoder.loadTimeMs,
-                            coldVisionLatencyMs = diagnostics.coldVisionLatencyMs ?: encodeMs,
-                            lastVisionLatencyMs = encodeMs,
-                            nativeHeapMb = currentHeapMb(),
-                        )
-                    }.onFailure { err ->
-                        downloadError = "Failed to add photo: ${err.message}"
-                    }
-                }
-            },
-            onDismiss = { pendingAddPhotoUri = null },
-        )
     }
 }

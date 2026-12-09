@@ -76,4 +76,35 @@ class UserGalleryRepositoryTest {
         assertTrue(afterDelete.isEmpty())
         assertTrue(vecsAfterDelete.isEmpty())
     }
+
+    @Test
+    fun onDevicePhotoTaggerAssignsMultiCategoriesAndCaptionAutomatically() {
+        val catImg = GalleryImage(
+            id = "img_1", filename = "a.webp", category = "animals", categories = listOf("animals"),
+            width = 100, height = 100, fileSizeBytes = 1000, dominantColor = "brown",
+            dominantColorHex = "#6b4c35", caption = "A tabby cat sitting outdoors.",
+            sourcePlatform = "Wikimedia Commons", originalUrl = "", author = "A", license = "CC0",
+        )
+        val natureImg = GalleryImage(
+            id = "img_2", filename = "b.webp", category = "nature", categories = listOf("nature"),
+            width = 100, height = 100, fileSizeBytes = 1000, dominantColor = "green",
+            dominantColorHex = "#228833", caption = "A forest trail in summer.",
+            sourcePlatform = "Wikimedia Commons", originalUrl = "", author = "B", license = "CC0",
+        )
+        val idx = EmbeddingIndex(
+            dim = 2,
+            vectors = arrayOf(floatArrayOf(1f, 0f), floatArrayOf(0f, 1f)),
+        )
+        // Vector halfway between animals and nature -> should auto-assign BOTH categories!
+        val query = floatArrayOf(0.72f, 0.69f)
+        val tagged = com.intelligentgallery.app.domain.OnDevicePhotoTagger.tagPhoto(
+            embedding = query,
+            dominantColor = "brown",
+            galleryImages = listOf(catImg, natureImg),
+            galleryIndex = idx,
+        )
+        assertEquals(listOf("animals", "nature"), tagged.categories)
+        assertTrue(tagged.caption.contains("animals", ignoreCase = true))
+        assertTrue(tagged.caption.contains("tabby cat", ignoreCase = true))
+    }
 }

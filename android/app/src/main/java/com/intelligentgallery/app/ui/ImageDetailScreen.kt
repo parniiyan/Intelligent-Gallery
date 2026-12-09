@@ -145,7 +145,10 @@ fun ImageDetailScreen(
                         )
                         DetailRow("ID", image.id)
                         DetailRow("Filename", image.filename)
-                        DetailRow("Category", image.category.replaceFirstChar { it.uppercase() })
+                        DetailRow(
+                            if (image.allCategories.size > 1) "Categories" else "Category",
+                            image.allCategories.joinToString(", ") { c -> c.replaceFirstChar { it.uppercase() } },
+                        )
                         DetailRow("Dimensions", "${image.width} × ${image.height} px")
                         DetailRow("File Size", image.formattedFileSize())
                         Row(

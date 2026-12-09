@@ -21,7 +21,10 @@
       "attribution_text": "Giuseppe Milo, CC BY 3.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "nature"
+      ]
     },
     {
       "id": "img_002",
@@ -42,7 +45,10 @@
       "attribution_text": "Dietmar Rabich, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "nature"
+      ]
     },
     {
       "id": "img_003",
@@ -63,7 +69,10 @@
       "attribution_text": "Dietmar Rabich, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "nature"
+      ]
     },
     {
       "id": "img_004",
@@ -84,7 +93,10 @@
       "attribution_text": "Dietmar Rabich, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "nature"
+      ]
     },
     {
       "id": "img_005",
@@ -105,7 +117,10 @@
       "attribution_text": "Dietmar Rabich, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "nature"
+      ]
     },
     {
       "id": "img_006",
@@ -126,7 +141,10 @@
       "attribution_text": "Dietmar Rabich, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "nature"
+      ]
     },
     {
       "id": "img_007",
@@ -147,7 +165,10 @@
       "attribution_text": "Sankara Subramanian from Bangalore, India, CC BY 2.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "nature"
+      ]
     },
     {
       "id": "img_008",
@@ -168,7 +189,10 @@
       "attribution_text": "Z3lvs, CC0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "nature"
+      ]
     },
     {
       "id": "img_009",
@@ -189,7 +213,10 @@
       "attribution_text": "Casey Helton, CC BY 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "nature"
+      ]
     },
     {
       "id": "img_010",
@@ -210,7 +237,10 @@
       "attribution_text": "Dietmar Rabich, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "nature"
+      ]
     },
     {
       "id": "img_011",
@@ -231,7 +261,10 @@
       "attribution_text": "Wutsje, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "animals"
+      ]
     },
     {
       "id": "img_012",
@@ -252,7 +285,10 @@
       "attribution_text": "Frank Schulenburg, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "animals"
+      ]
     },
     {
       "id": "img_013",
@@ -273,7 +309,10 @@
       "attribution_text": "Sheila Sund, CC BY 2.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "animals"
+      ]
     },
     {
       "id": "img_014",
@@ -294,7 +333,10 @@
       "attribution_text": "IPPA photographer, CC BY 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "animals"
+      ]
     },
     {
       "id": "img_015",
@@ -315,7 +357,10 @@
       "attribution_text": "Kriangsak Hongchumpae, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "animals"
+      ]
     },
     {
       "id": "img_016",
@@ -336,7 +381,10 @@
       "attribution_text": "Parag.kokane, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "animals"
+      ]
     },
     {
       "id": "img_017",
@@ -357,7 +405,10 @@
       "attribution_text": "U.S. Customs and Border Protection, Public domain, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "animals"
+      ]
     },
     {
       "id": "img_018",
@@ -378,7 +429,10 @@
       "attribution_text": "U.S. Customs and Border Protection, Public domain, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "animals"
+      ]
     },
     {
       "id": "img_019",
@@ -399,7 +453,10 @@
       "attribution_text": "U.S. Customs and Border Protection, Public domain, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "animals"
+      ]
     },
     {
       "id": "img_020",
@@ -420,7 +477,10 @@
       "attribution_text": "U.S. Customs and Border Protection, Public domain, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "animals"
+      ]
     },
     {
       "id": "img_021",
@@ -441,7 +501,10 @@
       "attribution_text": "Dosseman, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "architecture"
+      ]
     },
     {
       "id": "img_022",
@@ -462,7 +525,10 @@
       "attribution_text": "Dosseman, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "architecture"
+      ]
     },
     {
       "id": "img_023",
@@ -483,7 +549,11 @@
       "attribution_text": "Alexkom000, CC BY 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "architecture",
+        "nature"
+      ]
     },
     {
       "id": "img_024",
@@ -504,7 +574,10 @@
       "attribution_text": "Destiny, CC BY 2.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "architecture"
+      ]
     },
     {
       "id": "img_025",
@@ -525,7 +598,10 @@
       "attribution_text": "Md Nahid Islam, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "architecture"
+      ]
     },
     {
       "id": "img_026",
@@ -546,7 +622,10 @@
       "attribution_text": "Nicolas Alonso, CC BY 3.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "architecture"
+      ]
     },
     {
       "id": "img_027",
@@ -567,7 +646,10 @@
       "attribution_text": "Silar, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "architecture"
+      ]
     },
     {
       "id": "img_028",
@@ -588,7 +670,10 @@
       "attribution_text": "Silar, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "architecture"
+      ]
     },
     {
       "id": "img_029",
@@ -609,7 +694,10 @@
       "attribution_text": "Unknown author Unknown author, Public domain, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "architecture"
+      ]
     },
     {
       "id": "img_030",
@@ -630,7 +718,10 @@
       "attribution_text": "calflier001, CC BY-SA 2.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "architecture"
+      ]
     },
     {
       "id": "img_031",
@@ -651,7 +742,10 @@
       "attribution_text": "Sannidhishetty, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "food"
+      ]
     },
     {
       "id": "img_032",
@@ -672,7 +766,10 @@
       "attribution_text": "PattayaPatrol, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "food"
+      ]
     },
     {
       "id": "img_033",
@@ -693,7 +790,10 @@
       "attribution_text": "PattayaPatrol, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "food"
+      ]
     },
     {
       "id": "img_034",
@@ -714,7 +814,10 @@
       "attribution_text": "Aneth David (SLU), CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "food"
+      ]
     },
     {
       "id": "img_035",
@@ -735,7 +838,10 @@
       "attribution_text": "Adbh266, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "food"
+      ]
     },
     {
       "id": "img_036",
@@ -756,7 +862,10 @@
       "attribution_text": "Minja Klarić, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "food"
+      ]
     },
     {
       "id": "img_037",
@@ -777,7 +886,10 @@
       "attribution_text": "Talk2fome, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "food"
+      ]
     },
     {
       "id": "img_038",
@@ -798,7 +910,10 @@
       "attribution_text": "JIP, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "food"
+      ]
     },
     {
       "id": "img_039",
@@ -819,7 +934,10 @@
       "attribution_text": "JIP, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "food"
+      ]
     },
     {
       "id": "img_040",
@@ -840,7 +958,10 @@
       "attribution_text": "Francisco Javier Toledo Ravelo from Las Palmas de Gran Canaria, España (Spain), CC BY-SA 2.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "food"
+      ]
     },
     {
       "id": "img_041",
@@ -861,7 +982,10 @@
       "attribution_text": "Douglaseru, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "sports"
+      ]
     },
     {
       "id": "img_042",
@@ -882,7 +1006,10 @@
       "attribution_text": "Daoudfimaroc, CC BY-SA 3.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "sports"
+      ]
     },
     {
       "id": "img_043",
@@ -903,7 +1030,10 @@
       "attribution_text": "Calistemon, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "sports"
+      ]
     },
     {
       "id": "img_044",
@@ -924,7 +1054,10 @@
       "attribution_text": "Calistemon, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "sports"
+      ]
     },
     {
       "id": "img_045",
@@ -945,7 +1078,11 @@
       "attribution_text": "Roy Egloff, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "sports",
+        "nature"
+      ]
     },
     {
       "id": "img_046",
@@ -966,7 +1103,11 @@
       "attribution_text": "Vasile Cotovanu from Zürich, Switzerland, CC BY 2.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "sports",
+        "nature"
+      ]
     },
     {
       "id": "img_047",
@@ -987,7 +1128,10 @@
       "attribution_text": "GT1976, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "sports"
+      ]
     },
     {
       "id": "img_048",
@@ -1008,7 +1152,11 @@
       "attribution_text": "GT1976, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "sports",
+        "nature"
+      ]
     },
     {
       "id": "img_049",
@@ -1029,7 +1177,10 @@
       "attribution_text": "Nenad Stojković, CC BY 2.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "sports"
+      ]
     },
     {
       "id": "img_050",
@@ -1050,7 +1201,10 @@
       "attribution_text": "Bigg, F. A., Public domain, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "sports"
+      ]
     },
     {
       "id": "img_051",
@@ -1071,7 +1225,10 @@
       "attribution_text": "Zde, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "art"
+      ]
     },
     {
       "id": "img_052",
@@ -1092,7 +1249,10 @@
       "attribution_text": "Giovanni Antonio Canal, Public domain, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "art"
+      ]
     },
     {
       "id": "img_053",
@@ -1113,7 +1273,10 @@
       "attribution_text": "Attributed to John Samuel Blunt, CC0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "art"
+      ]
     },
     {
       "id": "img_054",
@@ -1134,7 +1297,10 @@
       "attribution_text": "Variant after Praxiteles ?, CC BY-SA 3.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "art"
+      ]
     },
     {
       "id": "img_055",
@@ -1155,7 +1321,10 @@
       "attribution_text": "Zde, CC BY-SA 4.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "art"
+      ]
     },
     {
       "id": "img_056",
@@ -1176,7 +1345,10 @@
       "attribution_text": "Pete Brown, CC BY 2.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "art"
+      ]
     },
     {
       "id": "img_057",
@@ -1197,7 +1369,10 @@
       "attribution_text": "François Philipp from Munich, Germany, CC BY 2.0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "art"
+      ]
     },
     {
       "id": "img_058",
@@ -1218,7 +1393,10 @@
       "attribution_text": "anonymous, CC0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "art"
+      ]
     },
     {
       "id": "img_059",
@@ -1239,7 +1417,10 @@
       "attribution_text": "anonymous, CC0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "art"
+      ]
     },
     {
       "id": "img_060",
@@ -1260,7 +1441,10 @@
       "attribution_text": "anonymous, CC0, via Wikimedia Commons",
       "retrieved_at": "2026-12-09",
       "modified": true,
-      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)"
+      "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
+      "categories": [
+        "art"
+      ]
     }
   ],
   "caption_model": {

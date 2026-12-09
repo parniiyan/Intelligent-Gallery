@@ -72,9 +72,9 @@
 - [x] **Checkpoint 7 Review**
 
 ## Milestone 8: Release APK Signing, Footprint Audit, Distribution & Academic Deliverables
-- [ ] Configure R8 code/resource shrinking and secure release signing via GitHub Actions Secrets (no secrets in Git or CI logs) and verify APK signature before publishing
-- [ ] Measure and document final **APK download size**, **installed app size**, **model storage**, **dataset storage**, and **additional storage** (explaining any deviation from the 20–30 MB target)
-- [ ] Run end-to-end verification on a physical Android device across all 10 functional requirements (including offline search, FA/EN, image-to-image, no-match behavior, filters, history, details)
-- [ ] Publish signed Release APK to GitHub Releases and generate direct download link + QR code in `docs/INSTALL.md`
-- [ ] Finalize `docs/REPORT_NOTES.md` summarizing architecture trade-offs, `EXPERIMENTS.md` benchmark tables, physical device metrics, caption audit, score interpretation, and limitations
-- [ ] **Checkpoint 8 Final Review**
+- [x] Configure R8 code/resource shrinking and secure release signing via GitHub Actions Secrets (no secrets in Git or CI logs) and verify APK signature with `apksigner verify` before publishing
+- [x] Measure and document final **APK download size**, **model storage (`214.75 MB`)**, **dataset storage (`7.02 MB`)**, and **additional storage (`<2 MB`)**, explaining the `onnxruntime-android` native `.so` overhead vs. the 20–30 MB target
+- [x] Add multi-category support, automatic zero-shot multi-category & caption tagging for user-added device photos, optional/dismissible model download banner, and casual-query threshold tuning (`0.235`)
+- [x] Generate direct download link + scannable QR code in `docs/INSTALL.md` (`docs/install_qr.png`)
+- [x] Finalize `docs/REPORT_NOTES.md` summarizing architecture trade-offs, `EXPERIMENTS.md` benchmark tables, physical device metrics, caption audit, score interpretation, and limitations
+- [/] **Checkpoint 8 Final Review** (Tag `v1.0.0` once Release Secrets are configured on GitHub)

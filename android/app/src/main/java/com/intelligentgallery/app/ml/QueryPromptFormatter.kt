@@ -11,8 +11,8 @@ data class FormattedQuery(
  * (e.g. "dog", "سگ", "فرش") align with CLIP's caption-trained embedding distribution.
  */
 object QueryPromptFormatter {
-    const val LONG_QUERY_THRESHOLD: Float = 0.2664f
-    const val SHORT_QUERY_THRESHOLD: Float = 0.2480f
+    const val LONG_QUERY_THRESHOLD: Float = 0.235f
+    const val SHORT_QUERY_THRESHOLD: Float = 0.235f
 
     fun format(rawQuery: String, baseLongThreshold: Float = LONG_QUERY_THRESHOLD): FormattedQuery {
         val trimmed = rawQuery.trim()
@@ -32,7 +32,7 @@ object QueryPromptFormatter {
         }
         return FormattedQuery(
             textForEncoder = trimmed,
-            defaultThreshold = baseLongThreshold,
+            defaultThreshold = minOf(baseLongThreshold, LONG_QUERY_THRESHOLD),
             wasTemplated = false,
         )
     }

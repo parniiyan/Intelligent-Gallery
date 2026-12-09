@@ -110,10 +110,11 @@ fun GalleryGridScreen(
     onImageClick: (String) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
-    val categories = remember(allImages) { allImages.map { it.category }.distinct().sorted() }
+    val categories = remember(allImages) { allImages.flatMap { it.allCategories }.distinct().sorted() }
     val colors = remember(allImages) { allImages.map { it.dominantColor }.distinct().sorted() }
     var showFilterSheet by remember { mutableStateOf(false) }
     var showDiagnostics by remember { mutableStateOf(false) }
+    var bannerDismissed by remember { mutableStateOf(false) }
 
     val activeFilterCount = listOfNotNull(filter.category, filter.dominantColor).size
 
@@ -147,6 +148,11 @@ fun GalleryGridScreen(
                     }
                 },
                 actions = {
+                    if (!isModelInstalled && bannerDismissed) {
+                        IconButton(onClick = { bannerDismissed = false }) {
+                            Icon(Icons.Outlined.CloudDownload, contentDescription = "Download Offline AI Models")
+                        }
+                    }
                     IconButton(onClick = { showDiagnostics = true }) {
                         Icon(Icons.Outlined.Info, contentDescription = "Device Benchmarks & Model Info")
                     }
@@ -170,11 +176,12 @@ fun GalleryGridScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            if (!isModelInstalled) {
+            if (!isModelInstalled && !bannerDismissed) {
                 ModelSetupBanner(
                     progress = downloadProgress,
                     error = downloadError,
                     onDownloadClick = onStartModelDownload,
+                    onDismiss = { bannerDismissed = true },
                 )
             }
 
@@ -186,7 +193,7 @@ fun GalleryGridScreen(
                         if (isModelInstalled) {
                             "Search English / فارسی or pick image…"
                         } else {
-                            "Download AI models above for EN/FA & image search…"
+                            "Keyword search (or download AI for EN/FA semantic)…"
                         },
                     )
                 },
@@ -475,6 +482,7 @@ private fun ModelSetupBanner(
     progress: DownloadProgress?,
     error: String?,
     onDownloadClick: () -> Unit,
+    onDismiss: () -> Unit,
 ) {
     Card(
         colors = CardDefaults.cardColors(
@@ -489,11 +497,23 @@ private fun ModelSetupBanner(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(12.dp),
         ) {
-            Text(
-                text = "Offline Multilingual Search Setup (214.75 MB)",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = "Optional: Offline Multilingual AI (214.75 MB)",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
+                if (progress == null) {
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
+                        Icon(Icons.Outlined.Close, contentDescription = "Dismiss setup banner", modifier = Modifier.size(18.dp))
+                    }
+                }
+            }
             if (progress != null) {
                 Text(
                     text = "${progress.statusText} (${"%.1f".format(progress.downloadedBytes / 1_048_576.0)} / ${"%.1f".format(progress.totalBytes / 1_048_576.0)} MB)",
@@ -505,7 +525,7 @@ private fun ModelSetupBanner(
                 )
             } else {
                 Text(
-                    text = error ?: "One-time verified SHA-256 download enables 100% offline Persian, English & Image-to-Image search.",
+                    text = error ?: "Browsing, filters, keyword search & Find Similar already work offline. Download models to unlock Persian/English semantic & external image search.",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -588,7 +608,7 @@ private fun GalleryThumbnailCard(
                         shape = RoundedCornerShape(6.dp),
                     ) {
                         Text(
-                            text = image.category,
+                            text = image.allCategories.joinToString(" · "),
                             color = Color.White,
                             style = MaterialTheme.typography.labelSmall,
                             maxLines = 1,

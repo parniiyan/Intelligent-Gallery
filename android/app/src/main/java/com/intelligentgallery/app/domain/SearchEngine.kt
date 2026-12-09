@@ -30,8 +30,11 @@ data class SearchOutput(
 )
 
 object SearchEngine {
-    /** Provisional benchmark-derived default from ADR-004 (evaluated untuned on heldout_fa_en.json). */
+    /** Benchmark-calibrated strict no-match threshold from ADR-004 (evaluated untuned on heldout_fa_en.json). */
     const val PROVISIONAL_TEXT_THRESHOLD: Float = 0.2664f
+
+    /** User-friendly default runtime text threshold balancing casual EN/FA queries ("a man standing") vs no-match rejection. */
+    const val DEFAULT_RUNTIME_TEXT_THRESHOLD: Float = 0.235f
 
     /** Independent image-to-image default calibrated from gallery same-vs-diff category cosine distribution (p90 diff=0.566). */
     const val PROVISIONAL_IMAGE_THRESHOLD: Float = 0.58f
@@ -85,7 +88,7 @@ object SearchEngine {
     ): List<SearchResult> {
         val narrowed = items.filter { item ->
             val catOk = filter.category == null || filter.category.equals("All", ignoreCase = true) ||
-                item.image.category.equals(filter.category, ignoreCase = true)
+                item.image.allCategories.any { it.equals(filter.category, ignoreCase = true) }
             val colorOk = filter.dominantColor == null || filter.dominantColor.equals("All", ignoreCase = true) ||
                 item.image.dominantColor.equals(filter.dominantColor, ignoreCase = true)
             catOk && colorOk
