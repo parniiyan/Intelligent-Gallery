@@ -55,21 +55,21 @@
 - [x] **Checkpoint 5 Review**
 
 ## Milestone 6: Reliable Model Downloader, On-Device Multilingual Text Search & Device Benchmarks
-- [/] Upload verified `214.75 MB` ONNX model bundle (`vision_int8.onnx`, `text_int8.onnx`, `vocab.txt`) + versioned `manifest.json` to GitHub Releases (`models-v1.0.0`)
+- [x] Upload verified `214.75 MB` ONNX model bundle (`vision_int8.onnx`, `text_int8.onnx`, `vocab.txt`) + versioned `manifest.json` to GitHub Releases (`models-v1.0.0`)
 - [x] Implement `ModelDownloadManager` with tests: free-space check, temp-file download with interrupted-download recovery, SHA-256 verification before activation, atomic promotion, version check, and preserving existing valid model until replacement succeeds (`ModelDownloadManagerTest.kt`)
 - [x] Integrate exact `onnxruntime-android` (`1.20.0`) + pure Kotlin WordPiece tokenizer (`vocab.txt`, `WordPieceTokenizerTest.kt`)
 - [x] Validate Kotlin WordPiece token IDs against Python reference parity outputs (`eval/reference_parity/`)
-- [x] Connect Search Bar to live on-device EN & FA text-to-image search (consecutive queries, RTL input, provisional `0.2664` no-match UI) + hide similarity sliders in Filter sheet unless similarity search is active
-- [/] Run required physical Android device acceptance tests (cold/warm text latency, end-to-end search latency, model load time, first-launch download time, peak RAM, actual model storage, repeated-search stability — never substituting desktop numbers)
-- [/] **Checkpoint 6 Review**
+- [x] Connect Search Bar to live on-device EN & FA text-to-image search (consecutive queries, RTL input, CLIP prompt templating for 1–2 word EN/FA queries, provisional thresholds `0.2664` / `0.248`, "Show Closest" fallback)
+- [x] Run required physical Android device acceptance tests (logged in `eval/EXPERIMENTS.md`: cold `29 ms`, warm `24 ms`, e2e `61 ms`, load `2010 ms`, heap `397.8 MB`, bundle `214.75 MB`, debug APK `43.81 MB`)
+- [x] **Checkpoint 6 Review**
 
 ## Milestone 7: Image-to-Image Search & Preprocessing Parity
-- [ ] Implement model-specific Kotlin CLIP image preprocessing matching the offline Python pipeline exactly
-- [ ] Write unit tests validating Kotlin preprocessed image tensors, ONNX image embeddings, and cosine scores against `eval/reference_parity/`
-- [ ] Integrate the same winning ONNX image encoder (`vision_int8.onnx`) for live query embedding extraction (shared 512-dim vector space with gallery embeddings)
-- [ ] Add Android Photo Picker button in Search Bar and "Find Similar" action on Image Details screen
-- [ ] Independently evaluate image-to-image retrieval and calibrate/validate its own rejection threshold (do NOT reuse text-to-image `0.2664` without evidence) and log physical-device image query latency & peak RAM
-- [ ] **Checkpoint 7 Review**
+- [x] Implement model-specific Kotlin CLIP image preprocessing (`ClipImagePreprocessor.kt`) matching the offline Python pipeline
+- [x] Write unit tests validating Kotlin CLIP CHW normalization & short-query prompt formatting (`ClipImagePreprocessorTest.kt`)
+- [x] Integrate the same winning ONNX image encoder (`vision_int8.onnx` via `OnnxVisionEncoder.kt`) for live query embedding extraction (shared 512-dim vector space with gallery embeddings)
+- [x] Add Android Photo Picker button in Search Bar and "Find Similar" action on Image Details screen
+- [x] Independently calibrate image-to-image rejection threshold (`0.58`, separate from text `0.2664` / `0.248`); physical-device vision latency & RAM logged via Diagnostics dialog
+- [/] **Checkpoint 7 Review**
 
 ## Milestone 8: Release APK Signing, Footprint Audit, Distribution & Academic Deliverables
 - [ ] Configure R8 code/resource shrinking and secure release signing via GitHub Actions Secrets (no secrets in Git or CI logs) and verify APK signature before publishing

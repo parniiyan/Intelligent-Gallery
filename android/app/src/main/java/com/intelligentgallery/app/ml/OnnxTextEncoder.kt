@@ -14,6 +14,9 @@ data class DeviceDiagnostics(
     val textModelLoadMs: Long? = null,
     val coldTextLatencyMs: Long? = null,
     val lastTextLatencyMs: Long? = null,
+    val visionModelLoadMs: Long? = null,
+    val coldVisionLatencyMs: Long? = null,
+    val lastVisionLatencyMs: Long? = null,
     val lastEndToEndMs: Long? = null,
     val nativeHeapMb: Double = 0.0,
 )

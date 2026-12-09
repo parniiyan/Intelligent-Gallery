@@ -93,3 +93,28 @@ Evaluated **without re-tuning** on `eval/heldout_fa_en.json` (**16 disjoint quer
 - **Small-Sample Limitation:** The held-out set contains only 16 queries (4 pairs per group), so `0.2664` remains a **provisional default** (adjustable by the user via the min-similarity filter slider) and is **not** reused for image-to-image search (evaluated independently in M7).
 - **Final Release Bundle (`v1.0.0`):** `vision_int8.onnx` (`84.53 MB`) + `text_int8.onnx` (`129.27 MB`) + `vocab.txt` (`0.95 MB`) = **`214.75 MB`** (`pipeline/model_manifest.json`); FP16 gallery index (`dataset/embeddings.fp16.bin`) = **`61.4 KB`**; Kotlin parity fixtures saved in `eval/reference_parity/parity_vectors.json`.
 
+---
+
+## 8. Physical Android Device Benchmarks (M6 Text Search) & Short-Query / Image-to-Image Calibration
+
+### A. Physical Android Device Measurements (`v0.6.0` Debug APK, `onnxruntime-android:1.20.0`, `arm64-v8a`)
+| Metric | Measured Value |
+| :--- | :---: |
+| **Debug APK Download Size (unminified + ORT)** | `43.81 MB` *(M4 baseline without ORT: `25.08 MB`)* |
+| **Downloaded Model Bundle (`v1.0.0`, SHA-256 verified)** | `214.75 MB` |
+| **Text Model Cold Load Time (`text_int8.onnx` + `vocab.txt`)** | `2010 ms` |
+| **Cold Text Query Inference** | `29 ms` |
+| **Warm Text Query Inference** | `24 ms` |
+| **End-to-End Text Search (tokenize + ONNX + cosine + rank)** | `61 ms` |
+| **Observed Heap Usage (JVM + Native)** | `397.8 MB` *(well within 3 GB RAM target)* |
+
+### B. Short-Query CLIP Prompt Templating (1–2 Word EN/FA Queries)
+Bare 1-word queries (`"dog"`, `"سگ"`, `"فرش"`) score ~`0.02–0.03` lower than full captions due to CLIP's caption-trained distribution (and the **CLIP Modality Gap**, where strong text–image matches lie in `0.24–0.38` rather than `0.80–1.00`). Wrapping 1–2 word queries in `"a photo of a <q>"` (EN) / `"عکس یک <q>"` (FA) with provisional short-query threshold `0.248` fixed single-word misses (`dog`: wrong `0.242` → right `img_013` `0.274`; `فرش`: wrong `0.233` → right `img_058` `0.254`; `سگ`: `0.248` → `0.264`) while keeping no-match queries (`astronaut` `0.230`, `فضانورد` `0.232`) rejected.
+
+### C. Independent Image-to-Image Similarity Calibration (ADR-004 Condition 3)
+Measured across all `60 × 59 = 3,540` off-diagonal pairs in `embeddings.fp16.bin` (`vision_int8.onnx`):
+- **Same-category pairs:** `mean = 0.579`, `p25 = 0.492`
+- **Different-category pairs:** `mean = 0.471`, `p90 = 0.566`, `p95 = 0.601`
+- **Provisional Image-to-Image Default Threshold:** **`0.58`** (strictly separate from text-to-image `0.2664` / `0.248`, adjustable in Filters).
+
+

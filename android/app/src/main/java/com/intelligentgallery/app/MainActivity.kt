@@ -1,10 +1,19 @@
 package com.intelligentgallery.app
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Debug
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -18,6 +27,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -38,6 +48,8 @@ import com.intelligentgallery.app.ml.DownloadProgress
 import com.intelligentgallery.app.ml.ModelDownloadManager
 import com.intelligentgallery.app.ml.ModelManifest
 import com.intelligentgallery.app.ml.OnnxTextEncoder
+import com.intelligentgallery.app.ml.OnnxVisionEncoder
+import com.intelligentgallery.app.ml.QueryPromptFormatter
 import com.intelligentgallery.app.ui.GalleryGridScreen
 import com.intelligentgallery.app.ui.ImageDetailScreen
 import com.intelligentgallery.app.ui.theme.IntelligentGalleryTheme
@@ -75,6 +87,19 @@ private fun currentHeapMb(): Double {
     return (jvmUsed + nativeUsed) / (1024.0 * 1024.0)
 }
 
+private fun decodeSoftwareBitmap(context: Context, uri: Uri): Bitmap {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        val source = ImageDecoder.createSource(context.contentResolver, uri)
+        ImageDecoder.decodeBitmap(source) { decoder, _, _ ->
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        }
+    } else {
+        context.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream)
+        } ?: throw IllegalStateException("Unable to decode selected image")
+    }
+}
+
 @Composable
 private fun IntelligentGalleryApp(
     repository: GalleryRepository,
@@ -82,6 +107,7 @@ private fun IntelligentGalleryApp(
     downloadManager: ModelDownloadManager,
     manifest: ModelManifest,
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var images by remember { mutableStateOf<List<GalleryImage>?>(null) }
     var embeddingIndex by remember { mutableStateOf<EmbeddingIndex?>(null) }
@@ -89,6 +115,7 @@ private fun IntelligentGalleryApp(
 
     var activeModelDir by remember { mutableStateOf(downloadManager.activeBundleDir(manifest)) }
     var textEncoder by remember { mutableStateOf<OnnxTextEncoder?>(null) }
+    var visionEncoder by remember { mutableStateOf<OnnxVisionEncoder?>(null) }
     var downloadProgress by remember { mutableStateOf<DownloadProgress?>(null) }
     var downloadError by remember { mutableStateOf<String?>(null) }
     var diagnostics by remember {
@@ -105,7 +132,7 @@ private fun IntelligentGalleryApp(
     var activeVectorQuery by remember { mutableStateOf<Pair<String, FloatArray>?>(null) }
     var activeKeywordFallback by remember { mutableStateOf<String?>(null) }
     var isSearching by remember { mutableStateOf(false) }
-    var filter by remember { mutableStateOf(FilterState(sortOption = SortOption.FILENAME_ASC)) }
+    var filter by remember { mutableStateOf(FilterState(sortOption = SortOption.FILENAME_ASC, topK = 60)) }
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
@@ -117,11 +144,58 @@ private fun IntelligentGalleryApp(
     LaunchedEffect(activeModelDir) {
         val dir = activeModelDir ?: return@LaunchedEffect
         textEncoder?.close()
+        visionEncoder?.close()
         textEncoder = OnnxTextEncoder(dir)
+        visionEncoder = OnnxVisionEncoder(dir)
     }
 
     DisposableEffect(Unit) {
-        onDispose { textEncoder?.close() }
+        onDispose {
+            textEncoder?.close()
+            visionEncoder?.close()
+        }
+    }
+
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val encoder = visionEncoder ?: return@rememberLauncherForActivityResult
+        isSearching = true
+        scope.launch {
+            val t0 = System.nanoTime()
+            val encodedResult = runCatching {
+                withContext(Dispatchers.Default) {
+                    val bmp = decodeSoftwareBitmap(context, uri)
+                    try {
+                        encoder.encode(bmp)
+                    } finally {
+                        bmp.recycle()
+                    }
+                }
+            }
+            isSearching = false
+            encodedResult.onSuccess { (vec, encodeMs) ->
+                val e2eMs = (System.nanoTime() - t0) / 1_000_000L
+                activeKeywordFallback = null
+                queryText = ""
+                activeVectorQuery = "Image Search" to vec
+                filter = filter.copy(
+                    sortOption = SortOption.SIMILARITY,
+                    minSimilarity = SearchEngine.PROVISIONAL_IMAGE_THRESHOLD,
+                    topK = filter.topK.coerceAtMost(20),
+                )
+                diagnostics = diagnostics.copy(
+                    visionModelLoadMs = encoder.loadTimeMs,
+                    coldVisionLatencyMs = diagnostics.coldVisionLatencyMs ?: encodeMs,
+                    lastVisionLatencyMs = encodeMs,
+                    lastEndToEndMs = e2eMs,
+                    nativeHeapMb = currentHeapMb(),
+                )
+            }.onFailure { err ->
+                downloadError = "Image search error: ${err.message}"
+            }
+        }
     }
 
     val loadedImages = images
@@ -158,7 +232,7 @@ private fun IntelligentGalleryApp(
             }
             else -> {
                 val base = loadedImages.map { SearchResult(it, similarity = null) }
-                val filtered = SearchEngine.filterAndSort(base, filter)
+                val filtered = SearchEngine.filterAndSort(base, filter).take(filter.topK)
                 SearchOutput(results = filtered, bestRawSimilarity = null, isNoMatch = filtered.isEmpty())
             }
         }
@@ -198,10 +272,11 @@ private fun IntelligentGalleryApp(
             val encoder = textEncoder
             if (encoder != null) {
                 isSearching = true
+                val formatted = QueryPromptFormatter.format(trimmed, manifest.provisionalTextThreshold)
                 scope.launch {
                     val t0 = System.nanoTime()
                     val encodedResult = runCatching {
-                        withContext(Dispatchers.Default) { encoder.encode(trimmed) }
+                        withContext(Dispatchers.Default) { encoder.encode(formatted.textForEncoder) }
                     }
                     isSearching = false
                     encodedResult.onSuccess { (vec, encodeMs) ->
@@ -210,7 +285,8 @@ private fun IntelligentGalleryApp(
                         activeVectorQuery = "Semantic: \"$trimmed\"" to vec
                         filter = filter.copy(
                             sortOption = SortOption.SIMILARITY,
-                            minSimilarity = manifest.provisionalTextThreshold,
+                            minSimilarity = formatted.defaultThreshold,
+                            topK = filter.topK.coerceAtMost(20),
                         )
                         diagnostics = diagnostics.copy(
                             textModelLoadMs = encoder.loadTimeMs,
@@ -224,7 +300,6 @@ private fun IntelligentGalleryApp(
                     }
                 }
             } else {
-                // Before models are downloaded, fall back cleanly to lexical preview
                 activeVectorQuery = null
                 activeKeywordFallback = trimmed
             }
@@ -250,15 +325,24 @@ private fun IntelligentGalleryApp(
                 downloadError = downloadError,
                 diagnostics = diagnostics,
                 onStartModelDownload = startDownload,
+                onPickImageSearch = {
+                    photoPickerLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                    )
+                },
                 onQueryTextChange = { queryText = it },
                 onSubmitQuery = runTextSearch,
                 onClearSearch = {
                     queryText = ""
                     activeVectorQuery = null
                     activeKeywordFallback = null
-                    if (filter.sortOption == SortOption.SIMILARITY) {
-                        filter = filter.copy(sortOption = SortOption.FILENAME_ASC)
-                    }
+                    filter = filter.copy(
+                        sortOption = if (filter.sortOption == SortOption.SIMILARITY) SortOption.FILENAME_ASC else filter.sortOption,
+                        topK = 60,
+                    )
+                },
+                onShowClosestAnyway = {
+                    filter = filter.copy(minSimilarity = 0f, topK = 10)
                 },
                 onClearHistory = {
                     historyRepository.clear()
@@ -268,6 +352,7 @@ private fun IntelligentGalleryApp(
                 onResetFilters = {
                     filter = FilterState(
                         sortOption = if (isSimilaritySearchActive) SortOption.SIMILARITY else SortOption.FILENAME_ASC,
+                        topK = if (isSimilaritySearchActive) 20 else 60,
                     )
                 },
                 onImageClick = { id -> navController.navigate("detail/$id") },
@@ -288,7 +373,11 @@ private fun IntelligentGalleryApp(
                             activeKeywordFallback = null
                             queryText = ""
                             activeVectorQuery = "Similar to ${target.filename}" to loadedIndex.vectorAt(idx)
-                            filter = filter.copy(sortOption = SortOption.SIMILARITY, minSimilarity = 0.0f)
+                            filter = filter.copy(
+                                sortOption = SortOption.SIMILARITY,
+                                minSimilarity = SearchEngine.PROVISIONAL_IMAGE_THRESHOLD,
+                                topK = 15,
+                            )
                             navController.popBackStack()
                         }
                     },

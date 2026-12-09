@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -61,6 +62,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -92,14 +94,17 @@ fun GalleryGridScreen(
     downloadError: String?,
     diagnostics: DeviceDiagnostics,
     onStartModelDownload: () -> Unit,
+    onPickImageSearch: () -> Unit,
     onQueryTextChange: (String) -> Unit,
     onSubmitQuery: (String) -> Unit,
     onClearSearch: () -> Unit,
+    onShowClosestAnyway: () -> Unit,
     onClearHistory: () -> Unit,
     onFilterChange: (FilterState) -> Unit,
     onResetFilters: () -> Unit,
     onImageClick: (String) -> Unit,
 ) {
+    val focusManager = LocalFocusManager.current
     val categories = remember(allImages) { allImages.map { it.category }.distinct().sorted() }
     val colors = remember(allImages) { allImages.map { it.dominantColor }.distinct().sorted() }
     var showFilterSheet by remember { mutableStateOf(false) }
@@ -165,9 +170,9 @@ fun GalleryGridScreen(
                 placeholder = {
                     Text(
                         if (isModelInstalled) {
-                            "Semantic search (English or فارسی)…"
+                            "Search English / فارسی or pick image…"
                         } else {
-                            "Download AI models above for EN/FA semantic search…"
+                            "Download AI models above for EN/FA & image search…"
                         },
                     )
                 },
@@ -183,14 +188,38 @@ fun GalleryGridScreen(
                     }
                 },
                 trailingIcon = {
-                    if (queryText.isNotEmpty() || activeSearchLabel != null) {
-                        IconButton(onClick = onClearSearch) {
-                            Icon(Icons.Outlined.Close, contentDescription = "Clear search")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (queryText.isNotEmpty() || activeSearchLabel != null) {
+                            IconButton(
+                                onClick = {
+                                    focusManager.clearFocus()
+                                    onClearSearch()
+                                },
+                            ) {
+                                Icon(Icons.Outlined.Close, contentDescription = "Clear search")
+                            }
+                        }
+                        IconButton(
+                            onClick = {
+                                focusManager.clearFocus()
+                                onPickImageSearch()
+                            },
+                            enabled = isModelInstalled && !isSearching,
+                        ) {
+                            Icon(
+                                Icons.Outlined.AddPhotoAlternate,
+                                contentDescription = "Search by Image",
+                            )
                         }
                     }
                 },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { onSubmitQuery(queryText) }),
+                keyboardActions = KeyboardActions(
+                    onSearch = {
+                        focusManager.clearFocus()
+                        onSubmitQuery(queryText)
+                    },
+                ),
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -211,6 +240,7 @@ fun GalleryGridScreen(
                         items(recentQueries) { recent ->
                             AssistChip(
                                 onClick = {
+                                    focusManager.clearFocus()
                                     onQueryTextChange(recent)
                                     onSubmitQuery(recent)
                                 },
@@ -277,13 +307,18 @@ fun GalleryGridScreen(
                         )
                         Text(
                             text = bestRawSimilarity?.let {
-                                "Best similarity: ${"%.2f".format(it)} (below threshold ${"%.2f".format(filter.minSimilarity)}). Try lowering the minimum similarity in Filters or trying another query."
+                                "Best similarity: ${"%.2f".format(it)} (below threshold ${"%.2f".format(filter.minSimilarity)})."
                             } ?: "Try adjusting your query or clearing active category/color filters.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            if (bestRawSimilarity != null && isSimilaritySearchActive) {
+                                Button(onClick = onShowClosestAnyway) {
+                                    Text("Show Closest")
+                                }
+                            }
                             OutlinedButton(onClick = onResetFilters) {
                                 Text("Reset Filters")
                             }
@@ -335,8 +370,17 @@ fun GalleryGridScreen(
                     diagnostics.textModelLoadMs?.let { Text("Text Model Load: $it ms") }
                     diagnostics.coldTextLatencyMs?.let { Text("Cold Text Inference: $it ms") }
                     diagnostics.lastTextLatencyMs?.let { Text("Last Text Inference: $it ms") }
+                    diagnostics.visionModelLoadMs?.let { Text("Vision Model Load: $it ms") }
+                    diagnostics.coldVisionLatencyMs?.let { Text("Cold Vision Inference: $it ms") }
+                    diagnostics.lastVisionLatencyMs?.let { Text("Last Vision Inference: $it ms") }
                     diagnostics.lastEndToEndMs?.let { Text("Last End-to-End Search: $it ms") }
                     Text("Heap Usage: ${"%.1f".format(diagnostics.nativeHeapMb)} MB")
+                    Text(
+                        text = "Note: CLIP raw cosine similarity exhibits a modality gap (text–image matches typically 0.24–0.38; image–image 0.58–0.95).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
                 }
             },
             confirmButton = {
@@ -381,7 +425,7 @@ private fun ModelSetupBanner(
                 )
             } else {
                 Text(
-                    text = error ?: "One-time verified SHA-256 download enables 100% offline Persian & English semantic search.",
+                    text = error ?: "One-time verified SHA-256 download enables 100% offline Persian, English & Image-to-Image search.",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )

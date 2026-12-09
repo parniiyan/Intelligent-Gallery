@@ -33,6 +33,9 @@ object SearchEngine {
     /** Provisional benchmark-derived default from ADR-004 (evaluated untuned on heldout_fa_en.json). */
     const val PROVISIONAL_TEXT_THRESHOLD: Float = 0.2664f
 
+    /** Independent image-to-image default calibrated from gallery same-vs-diff category cosine distribution (p90 diff=0.566). */
+    const val PROVISIONAL_IMAGE_THRESHOLD: Float = 0.58f
+
     fun cosineSimilarity(a: FloatArray, b: FloatArray): Float {
         require(a.size == b.size) { "Vector dimension mismatch: ${a.size} vs ${b.size}" }
         var dot = 0.0

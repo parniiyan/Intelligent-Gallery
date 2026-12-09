@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.intelligentgallery.app.domain.FilterState
-import com.intelligentgallery.app.domain.SearchEngine
 import com.intelligentgallery.app.domain.SortOption
 import kotlin.math.roundToInt
 
@@ -115,37 +114,38 @@ fun FilterSortSheet(
                 }
             }
 
-            // Only show Top-K & Min Similarity controls during active semantic/similarity search
+            // Always available so users can configure displayed result count (Top-K)
+            Column {
+                Text(
+                    text = "Max Results (Top-K): ${filter.topK}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Medium,
+                )
+                Slider(
+                    value = filter.topK.toFloat(),
+                    onValueChange = { onFilterChange(filter.copy(topK = it.roundToInt().coerceIn(5, 60))) },
+                    valueRange = 5f..60f,
+                    steps = 10,
+                )
+            }
+
+            // Min Similarity Score only applies during active semantic / image similarity searches
             if (isSimilaritySearchActive) {
                 Column {
                     Text(
-                        text = "Max Results (Top-K): ${filter.topK}",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Medium,
-                    )
-                    Slider(
-                        value = filter.topK.toFloat(),
-                        onValueChange = { onFilterChange(filter.copy(topK = it.roundToInt().coerceIn(5, 60))) },
-                        valueRange = 5f..60f,
-                        steps = 10,
-                    )
-                }
-
-                Column {
-                    Text(
-                        text = "Min Similarity Score: ${"%.2f".format(filter.minSimilarity)} (default ${"%.2f".format(SearchEngine.PROVISIONAL_TEXT_THRESHOLD)})",
+                        text = "Min Similarity Score: ${"%.2f".format(filter.minSimilarity)}",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Medium,
                     )
                     Text(
-                        text = "Raw cosine similarity (not confidence %).",
+                        text = "Raw CLIP cosine (not %). Text–image matches typically score 0.24–0.38; image–image matches score 0.58–0.95.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Slider(
                         value = filter.minSimilarity,
                         onValueChange = { onFilterChange(filter.copy(minSimilarity = it)) },
-                        valueRange = 0f..0.85f,
+                        valueRange = 0f..0.90f,
                     )
                 }
             }
