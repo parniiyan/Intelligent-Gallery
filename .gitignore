@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Pipeline raw downloads & temporary artifacts
+dataset/raw/
+release-models/
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml
+
+# Signing secrets (never commit)
+*.keystore
+*.jks
+keystore.properties
