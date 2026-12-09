@@ -1,0 +1,247 @@
+{
+  "version": "1.0.0",
+  "dataset_version": "1.0.0",
+  "status": "draft_for_review",
+  "annotation_rules": [
+    "Relevance is determined strictly by actual image content and query meaning, not filename or source category.",
+    "The identical ground truth is used to evaluate every candidate model.",
+    "Potentially ambiguous queries are explicitly flagged with ambiguous=true and an explanatory note.",
+    "Paired Persian (fa) and English (en) queries carry equivalent intended meanings in natural phrasing.",
+    "Retrieval queries (non-empty relevant_ids) and no-match queries (empty relevant_ids) are evaluated separately."
+  ],
+  "retrieval_queries": [
+    {
+      "id": "R01",
+      "en": "mountain lake landscape",
+      "fa": "منظره دریاچه کوهستانی",
+      "relevant_ids": ["img_001", "img_002"],
+      "type": "environment",
+      "ambiguous": false
+    },
+    {
+      "id": "R02",
+      "en": "path or railway through an autumn forest",
+      "fa": "مسیر یا ریل قطار در میان جنگل پاییزی",
+      "relevant_ids": ["img_003", "img_004"],
+      "type": "environment",
+      "ambiguous": false
+    },
+    {
+      "id": "R03",
+      "en": "waterfall flowing over rocks",
+      "fa": "آبشار روی صخره‌ها",
+      "relevant_ids": ["img_005"],
+      "type": "environment",
+      "ambiguous": false
+    },
+    {
+      "id": "R04",
+      "en": "desert sand dunes at sunset",
+      "fa": "تپه‌های شنی کویر هنگام غروب آفتاب",
+      "relevant_ids": ["img_007", "img_008"],
+      "type": "environment",
+      "ambiguous": false
+    },
+    {
+      "id": "R05",
+      "en": "ocean waves at sunset",
+      "fa": "امواج دریا هنگام غروب خورشید",
+      "relevant_ids": ["img_009", "img_010"],
+      "type": "environment",
+      "ambiguous": false
+    },
+    {
+      "id": "R06",
+      "en": "close-up portrait of a domestic cat",
+      "fa": "عکس نزدیک از یک گربه خانگی",
+      "relevant_ids": ["img_011"],
+      "type": "object",
+      "ambiguous": false
+    },
+    {
+      "id": "R07",
+      "en": "white dog running on green grass",
+      "fa": "سگ سفید در حال دویدن روی چمن سبز",
+      "relevant_ids": ["img_013"],
+      "type": "color_and_activity",
+      "ambiguous": false
+    },
+    {
+      "id": "R08",
+      "en": "giraffes in a zoo enclosure",
+      "fa": "زرافه‌ها در باغ وحش",
+      "relevant_ids": ["img_014"],
+      "type": "object",
+      "ambiguous": false
+    },
+    {
+      "id": "R09",
+      "en": "small bird perched on a tree branch",
+      "fa": "پرنده کوچک نشسته روی شاخه درخت",
+      "relevant_ids": ["img_015", "img_016"],
+      "type": "object",
+      "ambiguous": false
+    },
+    {
+      "id": "R10",
+      "en": "people riding or standing with horses",
+      "fa": "افراد در حال اسب‌سواری یا کنار اسب‌ها",
+      "relevant_ids": ["img_017", "img_018", "img_019", "img_020"],
+      "type": "activity",
+      "ambiguous": false
+    },
+    {
+      "id": "R11",
+      "en": "bridge over a river with green hills",
+      "fa": "پل روی رودخانه با تپه‌های سرسبز",
+      "relevant_ids": ["img_023"],
+      "type": "environment",
+      "ambiguous": false
+    },
+    {
+      "id": "R12",
+      "en": "city skyline with skyscrapers at night",
+      "fa": "خط افق شهر و آسمان‌خراش‌ها در شب",
+      "relevant_ids": ["img_026"],
+      "type": "environment",
+      "ambiguous": true,
+      "note": "img_025 is a daytime/waterfront skyline; only img_026 is explicitly at night."
+    },
+    {
+      "id": "R13",
+      "en": "historic European street with old buildings",
+      "fa": "خیابان تاریخی با ساختمان‌های قدیمی",
+      "relevant_ids": ["img_029", "img_030"],
+      "type": "environment",
+      "ambiguous": false
+    },
+    {
+      "id": "R14",
+      "en": "fresh tomatoes and vegetables on a wooden table",
+      "fa": "گوجه‌فرنگی و سبزیجات تازه روی میز چوبی",
+      "relevant_ids": ["img_012"],
+      "type": "cross_category_object",
+      "ambiguous": false,
+      "note": "Tests true visual semantics: img_012 was fetched under 'animals' due to filename 'Domestic' but depicts vegetables."
+    },
+    {
+      "id": "R15",
+      "en": "street market stall selling fresh fruit",
+      "fa": "غرفه بازار خیابانی با میوه‌های تازه",
+      "relevant_ids": ["img_032", "img_033"],
+      "type": "environment",
+      "ambiguous": false
+    },
+    {
+      "id": "R16",
+      "en": "cup of coffee on a table",
+      "fa": "فنجان قهوه روی میز",
+      "relevant_ids": ["img_034", "img_035", "img_038"],
+      "type": "object",
+      "ambiguous": false
+    },
+    {
+      "id": "R17",
+      "en": "freshly baked bread and cake dessert",
+      "fa": "نان تازه و کیک دسر",
+      "relevant_ids": ["img_036", "img_038", "img_039", "img_040"],
+      "type": "object",
+      "ambiguous": true,
+      "note": "img_031 also contains a birthday cake alongside savory banquet dishes."
+    },
+    {
+      "id": "R18",
+      "en": "football soccer players on a field",
+      "fa": "بازیکنان فوتبال در زمین بازی",
+      "relevant_ids": ["img_041", "img_042"],
+      "type": "activity",
+      "ambiguous": false
+    },
+    {
+      "id": "R19",
+      "en": "road cycling race with bicycles",
+      "fa": "مسابقه دوچرخه‌سواری جاده",
+      "relevant_ids": ["img_043", "img_044"],
+      "type": "activity",
+      "ambiguous": false
+    },
+    {
+      "id": "R20",
+      "en": "skis and winter equipment in the snow",
+      "fa": "چوب اسکی و تجهیزات زمستانی روی برف",
+      "relevant_ids": ["img_047", "img_048"],
+      "type": "object",
+      "ambiguous": false
+    },
+    {
+      "id": "R21",
+      "en": "people playing tennis on a court",
+      "fa": "افراد در حال بازی تنیس در زمین تنیس",
+      "relevant_ids": ["img_049", "img_050"],
+      "type": "activity",
+      "ambiguous": false
+    },
+    {
+      "id": "R22",
+      "en": "marble statue and ancient sculpture",
+      "fa": "مجسمه مرمری و تندیس باستانی",
+      "relevant_ids": ["img_054", "img_055"],
+      "type": "object",
+      "ambiguous": false
+    },
+    {
+      "id": "R23",
+      "en": "acoustic guitar musical instrument",
+      "fa": "گیتار آکوستیک و ساز موسیقی",
+      "relevant_ids": ["img_056", "img_057"],
+      "type": "object",
+      "ambiguous": false
+    },
+    {
+      "id": "R24",
+      "en": "antique Persian floral carpet rug",
+      "fa": "فرش دستباف قدیمی با نقش گلدار",
+      "relevant_ids": ["img_058", "img_059", "img_060"],
+      "type": "object",
+      "ambiguous": false
+    }
+  ],
+  "no_match_queries": [
+    {
+      "id": "N01",
+      "en": "red sports car driving on a highway",
+      "fa": "خودروی اسپرت قرمز در بزرگراه",
+      "relevant_ids": []
+    },
+    {
+      "id": "N02",
+      "en": "astronaut floating in outer space",
+      "fa": "فضانورد شناور در فضا",
+      "relevant_ids": []
+    },
+    {
+      "id": "N03",
+      "en": "scuba diver swimming over a coral reef",
+      "fa": "غواص در حال شنا روی صخره‌های مرجانی",
+      "relevant_ids": []
+    },
+    {
+      "id": "N04",
+      "en": "Japanese sushi platter with chopsticks",
+      "fa": "بشقاب سوشی ژاپنی با چاپستیک",
+      "relevant_ids": []
+    },
+    {
+      "id": "N05",
+      "en": "laptop computer and smartphone on an office desk",
+      "fa": "لپ‌تاپ و گوشی هوشمند روی میز کار",
+      "relevant_ids": []
+    },
+    {
+      "id": "N06",
+      "en": "elephant walking in an African savanna",
+      "fa": "فیل در حال راه رفتن در دشت آفریقا",
+      "relevant_ids": []
+    }
+  ]
+}

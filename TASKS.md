@@ -24,10 +24,10 @@
 - [x] Write offline captioning script (`pipeline/generate_captions.py`) using a free open-source captioning model and log its exact checkpoint, version, and license
 - [x] Populate auto-generated captions into `dataset/metadata.json` for all 60 images
 - [x] Generate `eval/caption_evaluation.md` comparing generated captions vs. actual image content (accuracy, omissions, hallucinations, failure examples)
-- [/] **Checkpoint 2 Review**
+- [x] **Checkpoint 2 Review**
 
 ## Milestone 3: Multilingual Benchmark, Model Selection (ADR-004) & ONNX Export
-- [ ] Create `eval/queries_fa_en.json` with documented ground-truth annotation rules, split into **Retrieval Queries** (~20–25 paired FA/EN) and **No-Match Queries** (~5–8 paired FA/EN) *(pause for user review before locking)*
+- [/] Create `eval/queries_fa_en.json` with documented ground-truth annotation rules, split into **Retrieval Queries** (~20–25 paired FA/EN) and **No-Match Queries** (~5–8 paired FA/EN) *(pause for user review before locking)*
 - [ ] Document exact model-specific preprocessing configs and verify exact checkpoint licenses & GitHub Releases redistribution rights for all candidate models + tokenizers
 - [ ] Implement `eval/benchmark.py` comparing Approach A (native multilingual encoder) vs. Approach B (FA→EN translation + English encoder, including end-to-end translation quality & latency), evaluating Retrieval (Recall@1/5/10, MRR, EN/FA gap) and No-Match (false-positive rate, threshold calibration) separately
 - [ ] Export candidate models to ONNX, verify operator compatibility with `onnxruntime-android`, confirm shared text/image embedding space, and measure FP32 vs. FP16/INT8 quantization degradation
