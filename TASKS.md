@@ -9,64 +9,71 @@
 - [x] Create & approve ADR-001 (App Stack & Target Device — Option A)
 - [x] Create & approve ADR-002 (Execution Architecture — Option A)
 - [x] Create & approve ADR-003 (APK Size & Model Packaging — Option A)
-- [x] Create `PLAN.md` and `TASKS.md` (awaiting approval before coding)
+- [x] Create and refine `PLAN.md` and `TASKS.md` with review feedback (awaiting final approval before coding)
 
 ---
 
 ## Milestone 1: Dataset Sourcing, Licensing & Preprocessing Pipeline
-- [ ] Write automated image-fetching script (`pipeline/fetch_dataset.py`) for 60 open-license images across 6 distinct categories (10 images/category)
-- [ ] Auto-generate `SOURCES.md` with image ID, filename, category, source URL, author, and license
-- [ ] Write preprocessing script (`pipeline/preprocess.py`) to resize/compress images to WebP (<=1280px), record dimensions & file size, and extract dominant color labels/hex
-- [ ] Validate dataset integrity (60 readable images, 0 missing attributions, balanced categories)
+- [ ] Write automated image-fetching script (`pipeline/fetch_dataset.py`) for 60 verified open-license images across 6 distinct categories (10/category), prioritizing clear redistribution licenses (CC0, Public Domain, CC-BY, CC-BY-SA) and excluding any unclear terms
+- [ ] Record full provenance per image: original URL, source platform, author/creator, exact license/terms, attribution requirements, retrieval date, modified flag, and exact modifications
+- [ ] Write preprocessing script (`pipeline/preprocess.py`) to resize/convert images to WebP (<=1280px), record dimensions & file size, and extract dominant color labels/hex
+- [ ] Auto-generate `SOURCES.md` from verified licensing metadata and validate dataset integrity (60 readable images, 0 missing/unclear licenses, balanced categories)
 - [ ] **Checkpoint 1 Review**
 
 ## Milestone 2: Automatic Image Captioning & Quality Log
-- [ ] Write offline captioning script (`pipeline/generate_captions.py`) using a free open-source captioning model
+- [ ] Write offline captioning script (`pipeline/generate_captions.py`) using a free open-source captioning model and log its exact checkpoint, version, and license
 - [ ] Populate auto-generated captions into `dataset/metadata.json` for all 60 images
-- [ ] Generate `eval/caption_evaluation.md` comparing generated captions vs. actual image content (accuracy, omissions, hallucinations)
+- [ ] Generate `eval/caption_evaluation.md` comparing generated captions vs. actual image content (accuracy, omissions, hallucinations, failure examples)
 - [ ] **Checkpoint 2 Review**
 
 ## Milestone 3: Multilingual Benchmark, Model Selection (ADR-004) & ONNX Export
-- [ ] Create `eval/queries_fa_en.json` with 25–30 paired Persian/English queries mapped to expected relevant image IDs *(pause for user review)*
-- [ ] Implement `eval/benchmark.py` comparing Approach A (native multilingual encoder) vs. Approach B (FA→EN translation + lightweight CLIP)
-- [ ] Log Recall@1/5/10, MRR, latency, model size, failure cases, and qualitative examples to `eval/results.md`
-- [ ] Create `decisions/004-winning-model-selection.md` and get user approval for the shipped model
-- [ ] Export winning model to quantized INT8 ONNX (+ tokenizer), compute FP16 gallery embeddings (`embeddings.fp16.bin`), verify cosine parity vs. PyTorch, and generate SHA-256 manifest
+- [ ] Create `eval/queries_fa_en.json` with documented ground-truth annotation rules, split into **Retrieval Queries** (~20–25 paired FA/EN) and **No-Match Queries** (~5–8 paired FA/EN) *(pause for user review before locking)*
+- [ ] Document exact model-specific preprocessing configs and verify exact checkpoint licenses & GitHub Releases redistribution rights for all candidate models + tokenizers
+- [ ] Implement `eval/benchmark.py` comparing Approach A (native multilingual encoder) vs. Approach B (FA→EN translation + English encoder, including end-to-end translation quality & latency), evaluating Retrieval (Recall@1/5/10, MRR, EN/FA gap) and No-Match (false-positive rate, threshold calibration) separately
+- [ ] Export candidate models to ONNX, verify operator compatibility with `onnxruntime-android`, confirm shared text/image embedding space, and measure FP32 vs. FP16/INT8 quantization degradation
+- [ ] Record full reproducible runs and failure examples in `eval/EXPERIMENTS.md` and `eval/results.md`
+- [ ] Create `decisions/004-winning-model-selection.md` balancing quality, FA-EN parity, Android latency/RAM, model size, quantization delta, and licensing; get user approval
+- [ ] Generate final quantized ONNX artifacts, FP16 gallery embeddings (`embeddings.fp16.bin`), versioned `manifest.json` (version, filename, size, SHA-256), and reference parity test vectors (`eval/reference_parity/`)
 - [ ] **Checkpoint 3 Review**
 
-## Milestone 4: Android Project Scaffold, Gallery Grid & Image Details View
+## Milestone 4: Android Project Scaffold, Minimal APK Measurement, Gallery Grid & Details
 - [ ] Scaffold Native Kotlin + Jetpack Compose project (`android/`, `minSdk 26`, `targetSdk 35`, `arm64-v8a`, Material 3, RTL support)
-- [ ] Add GitHub Actions CI workflow (`.github/workflows/android.yml`) to run unit tests and build APK
+- [ ] Add GitHub Actions CI workflow (`.github/workflows/android.yml`) for unit tests and APK builds (keeping debug signing separate from release signing)
 - [ ] Bundle WebP gallery images and `gallery_metadata.json` into Android `assets/`
 - [ ] Implement Gallery Grid screen (Coil thumbnails, category badges, responsive columns)
-- [ ] Implement Image Details screen (full-size image, filename, category, dimensions, dominant color, auto-caption, source URL, license)
+- [ ] Implement Image Details screen (full-size image, filename, category, dimensions, dominant color, auto-caption, source URL, license & attribution)
+- [ ] Build minimal installable APK and measure baseline **APK download size**, **installed size**, and **dataset storage**
 - [ ] **Checkpoint 4 Review**
 
 ## Milestone 5: Core Search Engine, Filters, Sorting & Search History (TDD)
-- [ ] Write unit tests first for cosine similarity ranking, Top-K slicing, min-threshold filtering, and low/no-match detection
+- [ ] Write unit tests first for cosine similarity ranking, Top-K slicing, benchmark-calibrated no-match threshold, and low/no-match detection
 - [ ] Write unit tests first for category + dominant color filtering and sorting (similarity, resolution, file size)
 - [ ] Implement pure Kotlin `SearchEngine` and `GalleryFilter` passing all tests
 - [ ] Implement Room-backed `SearchHistoryRepository` (save, list recent, tap to re-run, clear) with unit/integration tests
-- [ ] Wire Filter/Sort bottom sheet, Top-K selector, similarity score badges, and Search History UI chips
+- [ ] Wire Filter/Sort bottom sheet, Top-K selector, `Similarity: 0.XX` badges (distinguished from confidence %), and Search History UI chips
 - [ ] **Checkpoint 5 Review**
 
-## Milestone 6: First-Launch Model Downloader & On-Device Multilingual Text Search
-- [ ] Upload quantized ONNX model artifacts + SHA-256 manifest to GitHub Releases (or HF repo)
-- [ ] Implement `ModelDownloadManager` with progress bar, retry/resume, and SHA-256 verification (plus tests)
-- [ ] Integrate ONNX Runtime Mobile text encoder (+ tokenizer, and ML Kit FA→EN translator if Approach B won)
-- [ ] Connect Search Bar to live on-device English & Persian text-to-image search (consecutive queries, RTL input, graceful low/no-match UI)
+## Milestone 6: Reliable Model Downloader, On-Device Multilingual Text Search & Device Benchmarks
+- [ ] Upload verified ONNX model artifacts + versioned `manifest.json` to GitHub Releases
+- [ ] Implement `ModelDownloadManager` with tests: free-space check, temp-file download with interrupted-download recovery, SHA-256 verification before activation, version check, and preserving existing valid model until replacement succeeds
+- [ ] Integrate exact `onnxruntime-android` package/version + model-specific tokenizer (+ ML Kit FA→EN translator with download size docs & graceful offline/failure fallback if Approach B won)
+- [ ] Validate Kotlin text embeddings and cosine similarities against Python reference parity outputs
+- [ ] Connect Search Bar to live on-device EN & FA text-to-image search (consecutive queries, RTL input, graceful no-match UI)
+- [ ] Run physical Android device tests (cold/warm text latency, model load time, download time, peak memory, repeated-search stability) and log results
 - [ ] **Checkpoint 6 Review**
 
-## Milestone 7: Image-to-Image Search
-- [ ] Write unit tests verifying Kotlin image preprocessing (resize, center-crop, RGB normalization) matches Python reference tensors
-- [ ] Integrate ONNX Runtime Mobile vision encoder for live image embedding extraction
+## Milestone 7: Image-to-Image Search & Preprocessing Parity
+- [ ] Implement model-specific Kotlin image preprocessing matching the offline Python pipeline exactly
+- [ ] Write unit tests validating Kotlin preprocessed image tensors, ONNX image embeddings, and cosine scores against `eval/reference_parity/`
+- [ ] Integrate the same winning ONNX image encoder for live query embedding extraction (shared vector space with gallery embeddings)
 - [ ] Add Android Photo Picker button in Search Bar and "Find Similar" action on Image Details screen
-- [ ] Connect image embeddings to `SearchEngine` with full filter/sort/Top-K support
+- [ ] Independently test image-to-image retrieval against manually verified relevant images and log physical-device image query latency & peak memory
 - [ ] **Checkpoint 7 Review**
 
-## Milestone 8: Release APK Optimization, Distribution & Academic Deliverables
-- [ ] Configure R8 code/resource shrinking and release signing; verify `arm64-v8a` APK size (~20–30 MB)
-- [ ] Run end-to-end verification across all 10 functional requirements (offline search, FA/EN, image-to-image, filters, history, details)
-- [ ] Publish final Release APK to GitHub Releases and generate direct download link + QR code in `docs/INSTALL.md`
-- [ ] Finalize `docs/REPORT_NOTES.md` summarizing architecture trade-offs, benchmark tables, caption audit, and limitations for the 3–5 page academic report & presentation
+## Milestone 8: Release APK Signing, Footprint Audit, Distribution & Academic Deliverables
+- [ ] Configure R8 code/resource shrinking and secure release signing via GitHub Actions Secrets (no secrets in Git or CI logs) and verify APK signature before publishing
+- [ ] Measure and document final **APK download size**, **installed app size**, **model storage**, **dataset storage**, and **additional storage** (explaining any deviation from the 20–30 MB target)
+- [ ] Run end-to-end verification on a physical Android device across all 10 functional requirements (including offline search, FA/EN, image-to-image, no-match behavior, filters, history, details)
+- [ ] Publish signed Release APK to GitHub Releases and generate direct download link + QR code in `docs/INSTALL.md`
+- [ ] Finalize `docs/REPORT_NOTES.md` summarizing architecture trade-offs, `EXPERIMENTS.md` benchmark tables, physical device metrics, caption audit, score interpretation, and limitations
 - [ ] **Checkpoint 8 Final Review**
