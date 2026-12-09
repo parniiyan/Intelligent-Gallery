@@ -31,9 +31,14 @@ data class GalleryImage(
     @SerialName("retrieved_at") val retrievedAt: String = "",
     val modified: Boolean = false,
     val modifications: String = "",
+    @SerialName("local_file_path") val localFilePath: String? = null,
+    @SerialName("is_user_added") val isUserAdded: Boolean = false,
 ) {
     val assetUri: String
         get() = "file:///android_asset/images/$filename"
+
+    val imageModel: Any
+        get() = localFilePath?.let { java.io.File(it) } ?: assetUri
 
     val pixelCount: Long
         get() = width.toLong() * height.toLong()

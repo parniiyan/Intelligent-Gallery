@@ -10,6 +10,17 @@ class EmbeddingIndex(
 
     fun vectorAt(index: Int): FloatArray = vectors[index]
 
+    fun append(extraVectors: List<FloatArray>): EmbeddingIndex {
+        if (extraVectors.isEmpty()) return this
+        extraVectors.forEach {
+            require(it.size == dim) { "Extra vector dim ${it.size} != $dim" }
+        }
+        val combined = Array(vectors.size + extraVectors.size) { i ->
+            if (i < vectors.size) vectors[i] else extraVectors[i - vectors.size]
+        }
+        return EmbeddingIndex(dim = dim, vectors = combined)
+    }
+
     companion object {
         fun fromFp16Bytes(bytes: ByteArray, count: Int, dim: Int): EmbeddingIndex {
             require(bytes.size == count * dim * 2) {

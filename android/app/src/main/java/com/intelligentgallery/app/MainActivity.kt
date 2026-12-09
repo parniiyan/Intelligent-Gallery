@@ -37,6 +37,7 @@ import com.intelligentgallery.app.data.GalleryImage
 import com.intelligentgallery.app.data.GalleryRepository
 import com.intelligentgallery.app.data.SearchHistoryRepository
 import com.intelligentgallery.app.data.SharedPrefsHistoryStorage
+import com.intelligentgallery.app.data.UserGalleryRepository
 import com.intelligentgallery.app.domain.EmbeddingIndex
 import com.intelligentgallery.app.domain.FilterState
 import com.intelligentgallery.app.domain.SearchEngine
@@ -50,6 +51,7 @@ import com.intelligentgallery.app.ml.ModelManifest
 import com.intelligentgallery.app.ml.OnnxTextEncoder
 import com.intelligentgallery.app.ml.OnnxVisionEncoder
 import com.intelligentgallery.app.ml.QueryPromptFormatter
+import com.intelligentgallery.app.ui.AddUserPhotoDialog
 import com.intelligentgallery.app.ui.GalleryGridScreen
 import com.intelligentgallery.app.ui.ImageDetailScreen
 import com.intelligentgallery.app.ui.theme.IntelligentGalleryTheme
@@ -63,6 +65,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val repository = GalleryRepository(applicationContext)
+        val userGalleryRepository = UserGalleryRepository(File(filesDir, "user_gallery"))
         val historyRepository = SearchHistoryRepository(SharedPrefsHistoryStorage(applicationContext))
         val downloadManager = ModelDownloadManager(File(filesDir, "models"))
         val manifest = ModelDownloadManager.loadManifestFromAssets(applicationContext)
@@ -71,6 +74,7 @@ class MainActivity : ComponentActivity() {
             IntelligentGalleryTheme {
                 IntelligentGalleryApp(
                     repository = repository,
+                    userGalleryRepository = userGalleryRepository,
                     historyRepository = historyRepository,
                     downloadManager = downloadManager,
                     manifest = manifest,
@@ -103,15 +107,21 @@ private fun decodeSoftwareBitmap(context: Context, uri: Uri): Bitmap {
 @Composable
 private fun IntelligentGalleryApp(
     repository: GalleryRepository,
+    userGalleryRepository: UserGalleryRepository,
     historyRepository: SearchHistoryRepository,
     downloadManager: ModelDownloadManager,
     manifest: ModelManifest,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var baseImages by remember { mutableStateOf<List<GalleryImage>?>(null) }
+    var baseIndex by remember { mutableStateOf<EmbeddingIndex?>(null) }
     var images by remember { mutableStateOf<List<GalleryImage>?>(null) }
     var embeddingIndex by remember { mutableStateOf<EmbeddingIndex?>(null) }
     var recentQueries by remember { mutableStateOf(historyRepository.getRecentQueries()) }
+
+    var pendingAddPhotoUri by remember { mutableStateOf<Uri?>(null) }
+    var isIndexingUserPhoto by remember { mutableStateOf(false) }
 
     var activeModelDir by remember { mutableStateOf(downloadManager.activeBundleDir(manifest)) }
     var textEncoder by remember { mutableStateOf<OnnxTextEncoder?>(null) }
@@ -137,8 +147,13 @@ private fun IntelligentGalleryApp(
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
-            images = repository.loadImages()
-            embeddingIndex = repository.loadEmbeddingIndex()
+            val bundledImgs = repository.loadImages()
+            val bundledIdx = repository.loadEmbeddingIndex()
+            val (userImgs, userVecs) = userGalleryRepository.loadAll()
+            baseImages = bundledImgs
+            baseIndex = bundledIdx
+            images = bundledImgs + userImgs
+            embeddingIndex = bundledIdx.append(userVecs)
         }
     }
 
@@ -155,6 +170,12 @@ private fun IntelligentGalleryApp(
             textEncoder?.close()
             visionEncoder?.close()
         }
+    }
+
+    val addPhotoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+    ) { uri: Uri? ->
+        if (uri != null) pendingAddPhotoUri = uri
     }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
@@ -335,6 +356,11 @@ private fun IntelligentGalleryApp(
                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
                     )
                 },
+                onAddPhotoClick = {
+                    addPhotoPickerLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                    )
+                },
                 onQueryTextChange = { queryText = it },
                 onSubmitQuery = runTextSearch,
                 onClearSearch = {
@@ -378,7 +404,7 @@ private fun IntelligentGalleryApp(
                         if (idx >= 0) {
                             activeKeywordFallback = null
                             queryText = ""
-                            activeQueryImageModel = target.assetUri
+                            activeQueryImageModel = target.imageModel
                             activeVectorQuery = "Similar to ${target.filename}" to loadedIndex.vectorAt(idx)
                             filter = filter.copy(
                                 sortOption = SortOption.SIMILARITY,
@@ -388,9 +414,71 @@ private fun IntelligentGalleryApp(
                             navController.popBackStack()
                         }
                     },
+                    onRemoveUserPhoto = { target ->
+                        scope.launch {
+                            withContext(Dispatchers.IO) {
+                                userGalleryRepository.removeEntry(target.id)
+                                val (userImgs, userVecs) = userGalleryRepository.loadAll()
+                                val bImgs = baseImages ?: return@withContext
+                                val bIdx = baseIndex ?: return@withContext
+                                images = bImgs + userImgs
+                                embeddingIndex = bIdx.append(userVecs)
+                            }
+                            navController.popBackStack()
+                        }
+                    },
                     onBack = { navController.popBackStack() },
                 )
             }
         }
+    }
+
+    pendingAddPhotoUri?.let { uri ->
+        AddUserPhotoDialog(
+            photoUri = uri,
+            isIndexing = isIndexingUserPhoto,
+            onConfirm = { category, caption ->
+                val encoder = visionEncoder ?: return@AddUserPhotoDialog
+                isIndexingUserPhoto = true
+                scope.launch {
+                    val result = runCatching {
+                        withContext(Dispatchers.Default) {
+                            val bmp = decodeSoftwareBitmap(context, uri)
+                            try {
+                                val (vec, encodeMs) = encoder.encode(bmp)
+                                userGalleryRepository.saveUserBitmapAndEntry(
+                                    bitmap = bmp,
+                                    category = category,
+                                    caption = caption,
+                                    embedding = vec,
+                                )
+                                val (userImgs, userVecs) = userGalleryRepository.loadAll()
+                                val bImgs = checkNotNull(baseImages)
+                                val bIdx = checkNotNull(baseIndex)
+                                Triple(bImgs + userImgs, bIdx.append(userVecs), encodeMs)
+                            } finally {
+                                bmp.recycle()
+                            }
+                        }
+                    }
+                    isIndexingUserPhoto = false
+                    pendingAddPhotoUri = null
+                    result.onSuccess { (newImgs, newIdx, encodeMs) ->
+                        images = newImgs
+                        embeddingIndex = newIdx
+                        filter = filter.copy(topK = maxOf(filter.topK, newImgs.size))
+                        diagnostics = diagnostics.copy(
+                            visionModelLoadMs = encoder.loadTimeMs,
+                            coldVisionLatencyMs = diagnostics.coldVisionLatencyMs ?: encodeMs,
+                            lastVisionLatencyMs = encodeMs,
+                            nativeHeapMb = currentHeapMb(),
+                        )
+                    }.onFailure { err ->
+                        downloadError = "Failed to add photo: ${err.message}"
+                    }
+                }
+            },
+            onDismiss = { pendingAddPhotoUri = null },
+        )
     }
 }

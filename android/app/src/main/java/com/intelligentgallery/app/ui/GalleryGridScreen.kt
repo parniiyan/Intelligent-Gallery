@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudDownload
@@ -40,6 +41,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -97,6 +99,7 @@ fun GalleryGridScreen(
     diagnostics: DeviceDiagnostics,
     onStartModelDownload: () -> Unit,
     onPickImageSearch: () -> Unit,
+    onAddPhotoClick: () -> Unit,
     onQueryTextChange: (String) -> Unit,
     onSubmitQuery: (String) -> Unit,
     onClearSearch: () -> Unit,
@@ -115,6 +118,13 @@ fun GalleryGridScreen(
     val activeFilterCount = listOfNotNull(filter.category, filter.dominantColor).size
 
     Scaffold(
+        floatingActionButton = {
+            if (isModelInstalled) {
+                FloatingActionButton(onClick = onAddPhotoClick) {
+                    Icon(Icons.Outlined.Add, contentDescription = "Add Photo to Gallery")
+                }
+            }
+        },
         topBar = {
             TopAppBar(
                 title = {
@@ -419,6 +429,7 @@ fun GalleryGridScreen(
         FilterSortSheet(
             filter = filter,
             isSimilaritySearchActive = isSimilaritySearchActive,
+            maxTopK = maxOf(60, allImages.size),
             categories = categories,
             colors = colors,
             onFilterChange = onFilterChange,
@@ -526,7 +537,7 @@ private fun GalleryThumbnailCard(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             AsyncImage(
-                model = image.assetUri,
+                model = image.imageModel,
                 contentDescription = image.caption.ifBlank { image.filename },
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

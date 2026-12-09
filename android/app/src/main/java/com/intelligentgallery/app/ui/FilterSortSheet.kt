@@ -30,6 +30,7 @@ import kotlin.math.roundToInt
 fun FilterSortSheet(
     filter: FilterState,
     isSimilaritySearchActive: Boolean,
+    maxTopK: Int,
     categories: List<String>,
     colors: List<String>,
     onFilterChange: (FilterState) -> Unit,
@@ -121,11 +122,11 @@ fun FilterSortSheet(
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Medium,
                 )
+                val upper = maxTopK.coerceAtLeast(60)
                 Slider(
-                    value = filter.topK.toFloat(),
-                    onValueChange = { onFilterChange(filter.copy(topK = it.roundToInt().coerceIn(5, 60))) },
-                    valueRange = 5f..60f,
-                    steps = 10,
+                    value = filter.topK.toFloat().coerceIn(5f, upper.toFloat()),
+                    onValueChange = { onFilterChange(filter.copy(topK = it.roundToInt().coerceIn(5, upper))) },
+                    valueRange = 5f..upper.toFloat(),
                 )
             }
 

@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.ImageSearch
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material3.Button
@@ -48,6 +49,7 @@ import com.intelligentgallery.app.ui.theme.parseHexColor
 fun ImageDetailScreen(
     image: GalleryImage,
     onFindSimilar: (GalleryImage) -> Unit,
+    onRemoveUserPhoto: ((GalleryImage) -> Unit)? = null,
     onBack: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
@@ -78,7 +80,7 @@ fun ImageDetailScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             AsyncImage(
-                model = image.assetUri,
+                model = image.imageModel,
                 contentDescription = image.caption,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
@@ -207,21 +209,41 @@ fun ImageDetailScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        OutlinedButton(
-                            onClick = { uriHandler.openUri(image.originalUrl) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 4.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.OpenInNew,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Text(
-                                text = "Open Original Source",
-                                modifier = Modifier.padding(start = 8.dp),
-                            )
+                        if (image.originalUrl.isNotBlank()) {
+                            OutlinedButton(
+                                onClick = { uriHandler.openUri(image.originalUrl) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 4.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.OpenInNew,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    text = "Open Original Source",
+                                    modifier = Modifier.padding(start = 8.dp),
+                                )
+                            }
+                        }
+                        if (image.isUserAdded && onRemoveUserPhoto != null) {
+                            OutlinedButton(
+                                onClick = { onRemoveUserPhoto(image) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 4.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.DeleteOutline,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    text = "Remove from Gallery",
+                                    modifier = Modifier.padding(start = 8.dp),
+                                )
+                            }
                         }
                     }
                 }
