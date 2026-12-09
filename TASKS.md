@@ -35,16 +35,16 @@
 - [x] Create `decisions/004-winning-model-selection.md` balancing quality, FA-EN parity, Android latency/RAM, model size, quantization delta, and licensing; approved Option A2 (`214.75 MB` bundle)
 - [x] Verify & document exact cross-modal alignment provenance (`clip-ViT-B-32-multilingual-v1` → `openai/clip-vit-base-patch32`) and evaluate untuned provisional text threshold (`0.2664`) on separate held-out FA/EN set (`eval/heldout_fa_en.json`)
 - [x] Generate final quantized ONNX bundle (`214.75 MB`), FP16 gallery embeddings (`dataset/embeddings.fp16.bin`), versioned `manifest.json` (version, filename, size, SHA-256), and reference parity test vectors (`eval/reference_parity/`)
-- [/] **Checkpoint 3 Review**
+- [x] **Checkpoint 3 Review**
 
 ## Milestone 4: Android Project Scaffold, Minimal APK Measurement, Gallery Grid & Details
-- [ ] Scaffold Native Kotlin + Jetpack Compose project (`android/`, `minSdk 26`, `targetSdk 35`, `arm64-v8a`, Material 3, RTL support)
-- [ ] Add GitHub Actions CI workflow (`.github/workflows/android.yml`) for unit tests and APK builds (keeping debug signing separate from release signing)
-- [ ] Bundle WebP gallery images and `gallery_metadata.json` into Android `assets/`
-- [ ] Implement Gallery Grid screen (Coil thumbnails, category badges, responsive columns)
-- [ ] Implement Image Details screen (full-size image, filename, category, dimensions, dominant color, auto-caption, source URL, license & attribution)
-- [ ] Build minimal installable APK and measure baseline **APK download size**, **installed size**, and **dataset storage**
-- [ ] **Checkpoint 4 Review**
+- [x] Scaffold Native Kotlin + Jetpack Compose project (`android/`, `minSdk 26`, `targetSdk 35`, `arm64-v8a`, Material 3, RTL support)
+- [x] Add GitHub Actions CI workflow (`.github/workflows/android.yml`) for unit tests and APK builds (keeping debug signing separate from release signing)
+- [x] Bundle WebP gallery images (`6.96 MB`), `gallery_metadata.json`, `embeddings.fp16.bin`, and `model_manifest.json` into Android `assets/`
+- [x] Implement Gallery Grid screen (Coil thumbnails, category badges, responsive columns)
+- [x] Implement Image Details screen (full-size image, filename, category, dimensions, dominant color, auto-caption, source URL, license & attribution)
+- [/] Build minimal installable APK via GitHub Actions CI and measure baseline **APK download size**, **installed size**, and **dataset storage**
+- [/] **Checkpoint 4 Review**
 
 ## Milestone 5: Core Search Engine, Filters, Sorting & Search History (TDD)
 - [ ] Write unit tests first for cosine similarity ranking, Top-K slicing, benchmark-calibrated no-match threshold, and low/no-match detection
