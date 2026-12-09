@@ -69,7 +69,7 @@
 - [x] Integrate the same winning ONNX image encoder (`vision_int8.onnx` via `OnnxVisionEncoder.kt`) for live query embedding extraction (shared 512-dim vector space with gallery embeddings)
 - [x] Add Android Photo Picker button in Search Bar and "Find Similar" action on Image Details screen
 - [x] Independently calibrate image-to-image rejection threshold (`0.58`, separate from text `0.2664` / `0.248`); physical-device vision latency & RAM logged via Diagnostics dialog
-- [/] **Checkpoint 7 Review**
+- [x] **Checkpoint 7 Review**
 
 ## Milestone 8: Release APK Signing, Footprint Audit, Distribution & Academic Deliverables
 - [ ] Configure R8 code/resource shrinking and secure release signing via GitHub Actions Secrets (no secrets in Git or CI logs) and verify APK signature before publishing

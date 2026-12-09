@@ -83,6 +83,8 @@ fun GalleryGridScreen(
     results: List<SearchResult>,
     queryText: String,
     activeSearchLabel: String?,
+    activeQueryImageModel: Any?,
+    lastLatencyMs: Long?,
     isSimilaritySearchActive: Boolean,
     isSearching: Boolean,
     isNoMatch: Boolean,
@@ -123,8 +125,10 @@ fun GalleryGridScreen(
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            text = activeSearchLabel?.let { "$it • ${results.size} shown" }
-                                ?: "${results.size} of ${allImages.size} photos",
+                            text = activeSearchLabel?.let { label ->
+                                val lat = lastLatencyMs?.let { " • ${it}ms" } ?: ""
+                                "$label • ${results.size} shown$lat"
+                            } ?: "${results.size} of ${allImages.size} photos",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -226,6 +230,54 @@ fun GalleryGridScreen(
                     .padding(horizontal = 12.dp, vertical = 4.dp),
             )
 
+            if (activeQueryImageModel != null) {
+                Card(
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp),
+                    ) {
+                        AsyncImage(
+                            model = activeQueryImageModel,
+                            contentDescription = "Selected query image",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(8.dp)),
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = activeSearchLabel ?: "Image Search",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = "Showing visually & semantically similar gallery photos",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        IconButton(onClick = onClearSearch) {
+                            Icon(Icons.Outlined.Close, contentDescription = "Clear image query")
+                        }
+                    }
+                }
+            }
+
             if (recentQueries.isNotEmpty()) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -260,6 +312,23 @@ fun GalleryGridScreen(
                             Icons.Outlined.DeleteOutline,
                             contentDescription = "Clear search history",
                             modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+            } else if (isModelInstalled && activeSearchLabel == null) {
+                val starterQueries = remember { listOf("mountain lake", "فرش", "فنجان قهوه", "سگ", "city skyline") }
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    items(starterQueries) { sample ->
+                        AssistChip(
+                            onClick = {
+                                focusManager.clearFocus()
+                                onQueryTextChange(sample)
+                                onSubmitQuery(sample)
+                            },
+                            label = { Text(sample) },
                         )
                     }
                 }
@@ -322,10 +391,10 @@ fun GalleryGridScreen(
                             OutlinedButton(onClick = onResetFilters) {
                                 Text("Reset Filters")
                             }
-                            if (activeSearchLabel != null || queryText.isNotEmpty()) {
-                                TextButton(onClick = onClearSearch) {
-                                    Text("Show All")
-                                }
+                        }
+                        if (activeSearchLabel != null || queryText.isNotEmpty()) {
+                            TextButton(onClick = onClearSearch) {
+                                Text("Show All Photos")
                             }
                         }
                     }

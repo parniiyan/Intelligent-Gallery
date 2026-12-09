@@ -130,6 +130,7 @@ private fun IntelligentGalleryApp(
 
     var queryText by remember { mutableStateOf("") }
     var activeVectorQuery by remember { mutableStateOf<Pair<String, FloatArray>?>(null) }
+    var activeQueryImageModel by remember { mutableStateOf<Any?>(null) }
     var activeKeywordFallback by remember { mutableStateOf<String?>(null) }
     var isSearching by remember { mutableStateOf(false) }
     var filter by remember { mutableStateOf(FilterState(sortOption = SortOption.FILENAME_ASC, topK = 60)) }
@@ -179,6 +180,7 @@ private fun IntelligentGalleryApp(
                 val e2eMs = (System.nanoTime() - t0) / 1_000_000L
                 activeKeywordFallback = null
                 queryText = ""
+                activeQueryImageModel = uri
                 activeVectorQuery = "Image Search" to vec
                 filter = filter.copy(
                     sortOption = SortOption.SIMILARITY,
@@ -282,6 +284,7 @@ private fun IntelligentGalleryApp(
                     encodedResult.onSuccess { (vec, encodeMs) ->
                         val e2eMs = (System.nanoTime() - t0) / 1_000_000L
                         activeKeywordFallback = null
+                        activeQueryImageModel = null
                         activeVectorQuery = "Semantic: \"$trimmed\"" to vec
                         filter = filter.copy(
                             sortOption = SortOption.SIMILARITY,
@@ -314,6 +317,8 @@ private fun IntelligentGalleryApp(
                 results = searchOutput.results,
                 queryText = queryText,
                 activeSearchLabel = activeLabel,
+                activeQueryImageModel = activeQueryImageModel,
+                lastLatencyMs = if (isSimilaritySearchActive) diagnostics.lastEndToEndMs else null,
                 isSimilaritySearchActive = isSimilaritySearchActive,
                 isSearching = isSearching,
                 isNoMatch = searchOutput.isNoMatch,
@@ -335,6 +340,7 @@ private fun IntelligentGalleryApp(
                 onClearSearch = {
                     queryText = ""
                     activeVectorQuery = null
+                    activeQueryImageModel = null
                     activeKeywordFallback = null
                     filter = filter.copy(
                         sortOption = if (filter.sortOption == SortOption.SIMILARITY) SortOption.FILENAME_ASC else filter.sortOption,
@@ -372,6 +378,7 @@ private fun IntelligentGalleryApp(
                         if (idx >= 0) {
                             activeKeywordFallback = null
                             queryText = ""
+                            activeQueryImageModel = target.assetUri
                             activeVectorQuery = "Similar to ${target.filename}" to loadedIndex.vectorAt(idx)
                             filter = filter.copy(
                                 sortOption = SortOption.SIMILARITY,
