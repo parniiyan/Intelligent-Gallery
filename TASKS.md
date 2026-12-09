@@ -28,13 +28,14 @@
 
 ## Milestone 3: Multilingual Benchmark, Model Selection (ADR-004) & ONNX Export
 - [x] Create `eval/queries_fa_en.json` with documented ground-truth annotation rules, split into **Retrieval Queries** (~20–25 paired FA/EN) and **No-Match Queries** (~5–8 paired FA/EN) *(pause for user review before locking)*
-- [/] Document exact model-specific preprocessing configs and verify exact checkpoint licenses & GitHub Releases redistribution rights for all candidate models + tokenizers
-- [/] Implement `eval/benchmark.py` comparing Approach A (native multilingual encoder) vs. Approach B (FA→EN translation + English encoder, including end-to-end translation quality & latency), evaluating Retrieval (Recall@1/5/10, MRR, EN/FA gap) and No-Match (false-positive rate, threshold calibration) separately
-- [ ] Export candidate models to ONNX, verify operator compatibility with `onnxruntime-android`, confirm shared text/image embedding space, and measure FP32 vs. FP16/INT8 quantization degradation
-- [ ] Record full reproducible runs and failure examples in `eval/EXPERIMENTS.md` and `eval/results.md`
-- [ ] Create `decisions/004-winning-model-selection.md` balancing quality, FA-EN parity, Android latency/RAM, model size, quantization delta, and licensing; get user approval
-- [ ] Generate final quantized ONNX artifacts, FP16 gallery embeddings (`embeddings.fp16.bin`), versioned `manifest.json` (version, filename, size, SHA-256), and reference parity test vectors (`eval/reference_parity/`)
-- [ ] **Checkpoint 3 Review**
+- [x] Document exact model-specific preprocessing configs and verify exact checkpoint licenses & GitHub Releases redistribution rights for all candidate models + tokenizers
+- [x] Implement `eval/benchmark.py` comparing Approach A (native multilingual encoder) vs. Approach B (FA→EN translation + English encoder, including end-to-end translation quality & latency), evaluating Retrieval (Recall@1/5/10, MRR, EN/FA gap) and No-Match (false-positive rate, threshold calibration) separately
+- [x] Export candidate models to ONNX, verify operator compatibility with `onnxruntime-android`, confirm shared text/image embedding space, and measure FP32 vs. FP16/INT8 quantization degradation
+- [x] Record full reproducible runs and failure examples in `eval/EXPERIMENTS.md`
+- [x] Create `decisions/004-winning-model-selection.md` balancing quality, FA-EN parity, Android latency/RAM, model size, quantization delta, and licensing; approved Option A2 (`214.75 MB` bundle)
+- [x] Verify & document exact cross-modal alignment provenance (`clip-ViT-B-32-multilingual-v1` → `openai/clip-vit-base-patch32`) and evaluate untuned provisional text threshold (`0.2664`) on separate held-out FA/EN set (`eval/heldout_fa_en.json`)
+- [x] Generate final quantized ONNX bundle (`214.75 MB`), FP16 gallery embeddings (`dataset/embeddings.fp16.bin`), versioned `manifest.json` (version, filename, size, SHA-256), and reference parity test vectors (`eval/reference_parity/`)
+- [/] **Checkpoint 3 Review**
 
 ## Milestone 4: Android Project Scaffold, Minimal APK Measurement, Gallery Grid & Details
 - [ ] Scaffold Native Kotlin + Jetpack Compose project (`android/`, `minSdk 26`, `targetSdk 35`, `arm64-v8a`, Material 3, RTL support)
@@ -54,20 +55,20 @@
 - [ ] **Checkpoint 5 Review**
 
 ## Milestone 6: Reliable Model Downloader, On-Device Multilingual Text Search & Device Benchmarks
-- [ ] Upload verified ONNX model artifacts + versioned `manifest.json` to GitHub Releases
-- [ ] Implement `ModelDownloadManager` with tests: free-space check, temp-file download with interrupted-download recovery, SHA-256 verification before activation, version check, and preserving existing valid model until replacement succeeds
-- [ ] Integrate exact `onnxruntime-android` package/version + model-specific tokenizer (+ ML Kit FA→EN translator with download size docs & graceful offline/failure fallback if Approach B won)
-- [ ] Validate Kotlin text embeddings and cosine similarities against Python reference parity outputs
-- [ ] Connect Search Bar to live on-device EN & FA text-to-image search (consecutive queries, RTL input, graceful no-match UI)
-- [ ] Run physical Android device tests (cold/warm text latency, model load time, download time, peak memory, repeated-search stability) and log results
+- [ ] Upload verified `214.75 MB` ONNX model bundle (`vision_int8.onnx`, `text_int8.onnx`, `vocab.txt`) + versioned `manifest.json` to GitHub Releases
+- [ ] Implement `ModelDownloadManager` with tests: free-space check, temp-file download with interrupted-download recovery, SHA-256 verification before activation, atomic promotion, version check, and preserving existing valid model until replacement succeeds
+- [ ] Integrate exact `onnxruntime-android` package/version + WordPiece tokenizer (`vocab.txt`) and confirm both ONNX models load & execute on Android hardware
+- [ ] Validate Kotlin text embeddings and cosine similarities against Python reference parity outputs (`eval/reference_parity/`)
+- [ ] Connect Search Bar to live on-device EN & FA text-to-image search (consecutive queries, RTL input, provisional `0.2664` no-match UI)
+- [ ] Run required physical Android device acceptance tests (cold/warm text latency, end-to-end search latency, model load time, first-launch download time, peak RAM, actual model storage, repeated-search stability — never substituting desktop numbers)
 - [ ] **Checkpoint 6 Review**
 
 ## Milestone 7: Image-to-Image Search & Preprocessing Parity
-- [ ] Implement model-specific Kotlin image preprocessing matching the offline Python pipeline exactly
+- [ ] Implement model-specific Kotlin CLIP image preprocessing matching the offline Python pipeline exactly
 - [ ] Write unit tests validating Kotlin preprocessed image tensors, ONNX image embeddings, and cosine scores against `eval/reference_parity/`
-- [ ] Integrate the same winning ONNX image encoder for live query embedding extraction (shared vector space with gallery embeddings)
+- [ ] Integrate the same winning ONNX image encoder (`vision_int8.onnx`) for live query embedding extraction (shared 512-dim vector space with gallery embeddings)
 - [ ] Add Android Photo Picker button in Search Bar and "Find Similar" action on Image Details screen
-- [ ] Independently test image-to-image retrieval against manually verified relevant images and log physical-device image query latency & peak memory
+- [ ] Independently evaluate image-to-image retrieval and calibrate/validate its own rejection threshold (do NOT reuse text-to-image `0.2664` without evidence) and log physical-device image query latency & peak RAM
 - [ ] **Checkpoint 7 Review**
 
 ## Milestone 8: Release APK Signing, Footprint Audit, Distribution & Academic Deliverables

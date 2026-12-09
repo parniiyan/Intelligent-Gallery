@@ -1,0 +1,57 @@
+{
+  "version": "1.0.0",
+  "dataset_version": "1.0.0",
+  "purpose": "Held-out validation set (disjoint from queries_fa_en.json) to evaluate the untuned provisional text no-match threshold (0.2664). Do NOT tune the threshold on this set.",
+  "retrieval_queries": [
+    {
+      "id": "H_R01",
+      "en": "historic stone mosque building facade",
+      "fa": "نمای سنگی یک مسجد تاریخی",
+      "relevant_ids": ["img_021", "img_022"]
+    },
+    {
+      "id": "H_R02",
+      "en": "hiker walking along a mountain trail",
+      "fa": "کوهنورد در حال پیاده‌روی در مسیر کوهستانی",
+      "relevant_ids": ["img_045", "img_046"]
+    },
+    {
+      "id": "H_R03",
+      "en": "ancient ceramic pottery vases and bowls",
+      "fa": "گلدان‌ها و کاسه‌های سفالی باستانی",
+      "relevant_ids": ["img_051"]
+    },
+    {
+      "id": "H_R04",
+      "en": "oil painting of Venice canal or children",
+      "fa": "نقاشی رنگ روغن از کانال ونیز یا کودکان",
+      "relevant_ids": ["img_052", "img_053"]
+    }
+  ],
+  "no_match_queries": [
+    {
+      "id": "H_N01",
+      "en": "yellow school bus parked on a city road",
+      "fa": "اتوبوس مدرسه زرد پارک‌شده در خیابان",
+      "relevant_ids": []
+    },
+    {
+      "id": "H_N02",
+      "en": "penguin standing on Antarctic ice",
+      "fa": "پنگوئن ایستاده روی یخ‌های قطب جنوب",
+      "relevant_ids": []
+    },
+    {
+      "id": "H_N03",
+      "en": "doctor examining an x-ray in a hospital",
+      "fa": "پزشک در حال بررسی عکس رادیولوژی در بیمارستان",
+      "relevant_ids": []
+    },
+    {
+      "id": "H_N04",
+      "en": "electric violin and grand piano on a concert stage",
+      "fa": "ویولن الکتریک و پیانوی بزرگ روی صحنه کنسرت",
+      "relevant_ids": []
+    }
+  ]
+}

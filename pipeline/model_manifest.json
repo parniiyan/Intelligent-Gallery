@@ -1,0 +1,38 @@
+{
+  "version": "1.0.0",
+  "created_at": "2026-12-09",
+  "model_id": "a2-multilingual-distilbert-clip-int8",
+  "embedding_dim": 512,
+  "provisional_text_threshold": 0.2664,
+  "total_size_bytes": 225181005,
+  "total_size_mb": 214.75,
+  "checkpoints": {
+    "text": {
+      "id": "sentence-transformers/clip-ViT-B-32-multilingual-v1",
+      "revision": "58edf8cada9e398793dca955574a48cbb7f18be2",
+      "license": "Apache-2.0"
+    },
+    "vision": {
+      "id": "openai/clip-vit-base-patch32",
+      "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+      "license": "MIT"
+    }
+  },
+  "files": [
+    {
+      "filename": "vision_int8.onnx",
+      "size_bytes": 88635682,
+      "sha256": "1d090c557509a7473cc722d2cde5d059254fe43146656f4e77a815451ea66155"
+    },
+    {
+      "filename": "text_int8.onnx",
+      "size_bytes": 135549797,
+      "sha256": "a5df4cd2112cc8246966804b17d273ad2e1dc4e96812b6ffb0fa3025bb20da15"
+    },
+    {
+      "filename": "vocab.txt",
+      "size_bytes": 995526,
+      "sha256": "fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "run_date": "2026-12-09",
+  "provisional_threshold_untuned": 0.2664,
+  "sample_size": {
+    "retrieval_pairs": 4,
+    "no_match_pairs": 4,
+    "total_queries": 16
+  },
+  "en_retrieval": {
+    "recall@1": 0.75,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr": 0.8333
+  },
+  "fa_retrieval": {
+    "recall@1": 1.0,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr": 1.0
+  },
+  "en_retrieval_pass_rate_at_threshold": 0.75,
+  "fa_retrieval_pass_rate_at_threshold": 1.0,
+  "en_no_match": {
+    "threshold": 0.2664,
+    "no_match_detection_rate": 1.0,
+    "false_positive_rate": 0.0,
+    "mean_top1_score": 0.2266,
+    "max_top1_score": 0.2517
+  },
+  "fa_no_match": {
+    "threshold": 0.2664,
+    "no_match_detection_rate": 1.0,
+    "false_positive_rate": 0.0,
+    "mean_top1_score": 0.2322,
+    "max_top1_score": 0.2389
+  },
+  "per_query_top1": {
+    "en_retrieval": {
+      "H_R01": 0.2565,
+      "H_R02": 0.2846,
+      "H_R03": 0.3835,
+      "H_R04": 0.3172
+    },
+    "fa_retrieval": {
+      "H_R01": 0.311,
+      "H_R02": 0.2915,
+      "H_R03": 0.2859,
+      "H_R04": 0.2728
+    },
+    "en_no_match": {
+      "H_N01": 0.2228,
+      "H_N02": 0.2038,
+      "H_N03": 0.2282,
+      "H_N04": 0.2517
+    },
+    "fa_no_match": {
+      "H_N01": 0.2286,
+      "H_N02": 0.2318,
+      "H_N03": 0.2389,
+      "H_N04": 0.2295
+    }
+  },
+  "alignment_evidence": {
+    "upstream_model_card_mentions_clip_vit_b32": true,
+    "text_checkpoint": "sentence-transformers/clip-ViT-B-32-multilingual-v1@58edf8cada9e398793dca955574a48cbb7f18be2",
+    "vision_checkpoint": "openai/clip-vit-base-patch32@3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+    "embedding_dim": 512,
+    "matched_caption_image_mean_cosine": 0.3054,
+    "matched_caption_image_min_cosine": 0.2259,
+    "mismatched_caption_image_mean_cosine": 0.1576,
+    "mismatched_caption_image_p95_cosine": 0.2218,
+    "alignment_margin_mean": 0.1478,
+    "caption_to_exact_image_recall@1": 0.75
+  }
+}

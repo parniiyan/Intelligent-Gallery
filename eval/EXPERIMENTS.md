@@ -67,3 +67,29 @@
 3. **Why A2 (Multilingual DistilBERT-CLIP INT8) Wins for Mobile Deployment:**
    - Retains near-lossless cosine parity (`0.9762` image / `0.9972` text), achieves **EN R@1 = 1.00, FA R@1 = 0.92, FA R@5 = 1.00**, runs **8.2× faster** (`12 ms` vs. `98 ms`), is **41% smaller** (`213.8 MB` vs. `364.5 MB`), uses a simple WordPiece `vocab.txt` tokenizer, and is 100% Apache-2.0 / MIT licensed.
    - *Remaining minor failure cases in A2:* `R03` (*waterfall*) ranks `img_006` (river gorge) #1 and `img_005` (waterfall) #2 in Persian; `R04` (*desert dunes at sunset*) ranks `img_046` (orange Icelandic mountain trail) #1 and `img_007` (dunes) #2 in Persian. Both are recovered at Top-2 (`Recall@5 = 1.00`).
+
+---
+
+## 7. Cross-Modal Alignment Provenance & Untuned Held-Out Validation (ADR-004 Conditions 1 & 2)
+
+### A. Cross-Modal Alignment Evidence (`clip-ViT-B-32-multilingual-v1` ↔ `openai/clip-vit-base-patch32`)
+- **Upstream Provenance:** `sentence-transformers/clip-ViT-B-32-multilingual-v1` (commit `58edf8cada9e398793dca955574a48cbb7f18be2`, Apache-2.0) explicitly documents multilingual knowledge distillation onto `CLIP-ViT-B-32` (`openai/clip-vit-base-patch32`, commit `3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268`, MIT).
+- **Empirical Alignment on Our 60-Image Gallery (`embeddings.fp16.bin` vs. BLIP Captions):**
+  - Matched `(caption_i, image_i)` mean cosine: **`0.3054`** (min `0.2259`).
+  - Mismatched `(caption_i, image_j, i≠j)` mean cosine: **`0.1576`** (95th percentile `0.2218`).
+  - Mean alignment margin: **`+0.1478`**; exact 1-of-60 caption→image `Recall@1 = 0.750` (confirming true shared cross-modal geometry, not merely matching dimensions).
+
+### B. Held-Out Validation of Untuned Provisional Threshold (`0.2664`)
+Evaluated **without re-tuning** on `eval/heldout_fa_en.json` (**16 disjoint queries**: 4 EN + 4 FA retrieval, 4 EN + 4 FA no-match):
+
+| Split | Metric | Result (Untuned `thr = 0.2664`) |
+| :--- | :--- | :---: |
+| **EN Retrieval (4 queries)** | Recall@1 / Recall@5 / MRR | `0.750` / `1.000` / `0.833` |
+| **FA Retrieval (4 queries)** | Recall@1 / Recall@5 / MRR | `1.000` / `1.000` / `1.000` |
+| **Retrieval Pass Rate (`≥ 0.2664`)** | EN / FA | `75.0%` (3/4; `H_R01` = `0.2565`) / `100.0%` (4/4) |
+| **No-Match Rejection (`< 0.2664`)** | EN / FA | **`100.0%` (4/4, FP=0%)** / **`100.0%` (4/4, FP=0%)** |
+| **Max No-Match Top-1 Score** | EN / FA | `0.2517` / `0.2389` |
+
+- **Small-Sample Limitation:** The held-out set contains only 16 queries (4 pairs per group), so `0.2664` remains a **provisional default** (adjustable by the user via the min-similarity filter slider) and is **not** reused for image-to-image search (evaluated independently in M7).
+- **Final Release Bundle (`v1.0.0`):** `vision_int8.onnx` (`84.53 MB`) + `text_int8.onnx` (`129.27 MB`) + `vocab.txt` (`0.95 MB`) = **`214.75 MB`** (`pipeline/model_manifest.json`); FP16 gallery index (`dataset/embeddings.fp16.bin`) = **`61.4 KB`**; Kotlin parity fixtures saved in `eval/reference_parity/parity_vectors.json`.
+
