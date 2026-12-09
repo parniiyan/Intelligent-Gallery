@@ -30,12 +30,19 @@ import kotlin.math.roundToInt
 @Composable
 fun FilterSortSheet(
     filter: FilterState,
+    isSimilaritySearchActive: Boolean,
     categories: List<String>,
     colors: List<String>,
     onFilterChange: (FilterState) -> Unit,
     onReset: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val sortOptions = if (isSimilaritySearchActive) {
+        SortOption.entries
+    } else {
+        SortOption.entries.filter { it != SortOption.SIMILARITY }
+    }
+
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -55,7 +62,7 @@ fun FilterSortSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                SortOption.entries.forEach { option ->
+                sortOptions.forEach { option ->
                     FilterChip(
                         selected = filter.sortOption == option,
                         onClick = { onFilterChange(filter.copy(sortOption = option)) },
@@ -108,36 +115,39 @@ fun FilterSortSheet(
                 }
             }
 
-            Column {
-                Text(
-                    text = "Max Results (Top-K): ${filter.topK}",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Medium,
-                )
-                Slider(
-                    value = filter.topK.toFloat(),
-                    onValueChange = { onFilterChange(filter.copy(topK = it.roundToInt().coerceIn(5, 60))) },
-                    valueRange = 5f..60f,
-                    steps = 10,
-                )
-            }
+            // Only show Top-K & Min Similarity controls during active semantic/similarity search
+            if (isSimilaritySearchActive) {
+                Column {
+                    Text(
+                        text = "Max Results (Top-K): ${filter.topK}",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Slider(
+                        value = filter.topK.toFloat(),
+                        onValueChange = { onFilterChange(filter.copy(topK = it.roundToInt().coerceIn(5, 60))) },
+                        valueRange = 5f..60f,
+                        steps = 10,
+                    )
+                }
 
-            Column {
-                Text(
-                    text = "Min Similarity Score: ${"%.2f".format(filter.minSimilarity)} (default ${"%.2f".format(SearchEngine.PROVISIONAL_TEXT_THRESHOLD)})",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Medium,
-                )
-                Text(
-                    text = "Raw cosine similarity (not confidence %).",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Slider(
-                    value = filter.minSimilarity,
-                    onValueChange = { onFilterChange(filter.copy(minSimilarity = it)) },
-                    valueRange = 0f..0.85f,
-                )
+                Column {
+                    Text(
+                        text = "Min Similarity Score: ${"%.2f".format(filter.minSimilarity)} (default ${"%.2f".format(SearchEngine.PROVISIONAL_TEXT_THRESHOLD)})",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Text(
+                        text = "Raw cosine similarity (not confidence %).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Slider(
+                        value = filter.minSimilarity,
+                        onValueChange = { onFilterChange(filter.copy(minSimilarity = it)) },
+                        valueRange = 0f..0.85f,
+                    )
+                }
             }
 
             Row(

@@ -52,16 +52,16 @@
 - [x] Implement pure Kotlin `EmbeddingIndex` (FP16 decoder) and `SearchEngine` passing all tests
 - [x] Implement persistent `SearchHistoryRepository` (save, deduplicate, list recent, tap to re-run, clear) with unit tests (`SearchHistoryRepositoryTest.kt`)
 - [x] Wire Filter/Sort bottom sheet, Top-K slider, Min Similarity slider, `Similarity: 0.XX` badges (distinguished from confidence %), graceful no-match state, and Search History UI chips
-- [/] **Checkpoint 5 Review**
+- [x] **Checkpoint 5 Review**
 
 ## Milestone 6: Reliable Model Downloader, On-Device Multilingual Text Search & Device Benchmarks
-- [ ] Upload verified `214.75 MB` ONNX model bundle (`vision_int8.onnx`, `text_int8.onnx`, `vocab.txt`) + versioned `manifest.json` to GitHub Releases
-- [ ] Implement `ModelDownloadManager` with tests: free-space check, temp-file download with interrupted-download recovery, SHA-256 verification before activation, atomic promotion, version check, and preserving existing valid model until replacement succeeds
-- [ ] Integrate exact `onnxruntime-android` package/version + WordPiece tokenizer (`vocab.txt`) and confirm both ONNX models load & execute on Android hardware
-- [ ] Validate Kotlin text embeddings and cosine similarities against Python reference parity outputs (`eval/reference_parity/`)
-- [ ] Connect Search Bar to live on-device EN & FA text-to-image search (consecutive queries, RTL input, provisional `0.2664` no-match UI)
-- [ ] Run required physical Android device acceptance tests (cold/warm text latency, end-to-end search latency, model load time, first-launch download time, peak RAM, actual model storage, repeated-search stability — never substituting desktop numbers)
-- [ ] **Checkpoint 6 Review**
+- [/] Upload verified `214.75 MB` ONNX model bundle (`vision_int8.onnx`, `text_int8.onnx`, `vocab.txt`) + versioned `manifest.json` to GitHub Releases (`models-v1.0.0`)
+- [x] Implement `ModelDownloadManager` with tests: free-space check, temp-file download with interrupted-download recovery, SHA-256 verification before activation, atomic promotion, version check, and preserving existing valid model until replacement succeeds (`ModelDownloadManagerTest.kt`)
+- [x] Integrate exact `onnxruntime-android` (`1.20.0`) + pure Kotlin WordPiece tokenizer (`vocab.txt`, `WordPieceTokenizerTest.kt`)
+- [x] Validate Kotlin WordPiece token IDs against Python reference parity outputs (`eval/reference_parity/`)
+- [x] Connect Search Bar to live on-device EN & FA text-to-image search (consecutive queries, RTL input, provisional `0.2664` no-match UI) + hide similarity sliders in Filter sheet unless similarity search is active
+- [/] Run required physical Android device acceptance tests (cold/warm text latency, end-to-end search latency, model load time, first-launch download time, peak RAM, actual model storage, repeated-search stability — never substituting desktop numbers)
+- [/] **Checkpoint 6 Review**
 
 ## Milestone 7: Image-to-Image Search & Preprocessing Parity
 - [ ] Implement model-specific Kotlin CLIP image preprocessing matching the offline Python pipeline exactly

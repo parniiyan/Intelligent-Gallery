@@ -23,19 +23,25 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -64,6 +70,8 @@ import coil.compose.AsyncImage
 import com.intelligentgallery.app.data.GalleryImage
 import com.intelligentgallery.app.domain.FilterState
 import com.intelligentgallery.app.domain.SearchResult
+import com.intelligentgallery.app.ml.DeviceDiagnostics
+import com.intelligentgallery.app.ml.DownloadProgress
 import com.intelligentgallery.app.ui.theme.parseHexColor
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -73,10 +81,17 @@ fun GalleryGridScreen(
     results: List<SearchResult>,
     queryText: String,
     activeSearchLabel: String?,
+    isSimilaritySearchActive: Boolean,
+    isSearching: Boolean,
     isNoMatch: Boolean,
     bestRawSimilarity: Float?,
     filter: FilterState,
     recentQueries: List<String>,
+    isModelInstalled: Boolean,
+    downloadProgress: DownloadProgress?,
+    downloadError: String?,
+    diagnostics: DeviceDiagnostics,
+    onStartModelDownload: () -> Unit,
     onQueryTextChange: (String) -> Unit,
     onSubmitQuery: (String) -> Unit,
     onClearSearch: () -> Unit,
@@ -88,11 +103,9 @@ fun GalleryGridScreen(
     val categories = remember(allImages) { allImages.map { it.category }.distinct().sorted() }
     val colors = remember(allImages) { allImages.map { it.dominantColor }.distinct().sorted() }
     var showFilterSheet by remember { mutableStateOf(false) }
+    var showDiagnostics by remember { mutableStateOf(false) }
 
-    val activeFilterCount = listOfNotNull(
-        filter.category,
-        filter.dominantColor,
-    ).size
+    val activeFilterCount = listOfNotNull(filter.category, filter.dominantColor).size
 
     Scaffold(
         topBar = {
@@ -115,6 +128,9 @@ fun GalleryGridScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { showDiagnostics = true }) {
+                        Icon(Icons.Outlined.Info, contentDescription = "Device Benchmarks & Model Info")
+                    }
                     IconButton(onClick = { showFilterSheet = true }) {
                         BadgedBox(
                             badge = {
@@ -135,12 +151,37 @@ fun GalleryGridScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
+            if (!isModelInstalled) {
+                ModelSetupBanner(
+                    progress = downloadProgress,
+                    error = downloadError,
+                    onDownloadClick = onStartModelDownload,
+                )
+            }
+
             OutlinedTextField(
                 value = queryText,
                 onValueChange = onQueryTextChange,
-                placeholder = { Text("Search English or فارسی…") },
+                placeholder = {
+                    Text(
+                        if (isModelInstalled) {
+                            "Semantic search (English or فارسی)…"
+                        } else {
+                            "Download AI models above for EN/FA semantic search…"
+                        },
+                    )
+                },
                 singleLine = true,
-                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                leadingIcon = {
+                    if (isSearching) {
+                        CircularProgressIndicator(
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    } else {
+                        Icon(Icons.Outlined.Search, contentDescription = null)
+                    }
+                },
                 trailingIcon = {
                     if (queryText.isNotEmpty() || activeSearchLabel != null) {
                         IconButton(onClick = onClearSearch) {
@@ -236,7 +277,7 @@ fun GalleryGridScreen(
                         )
                         Text(
                             text = bestRawSimilarity?.let {
-                                "Best similarity: ${"%.2f".format(it)} (below threshold ${"%.2f".format(filter.minSimilarity)}). Try lowering the minimum similarity or clearing filters."
+                                "Best similarity: ${"%.2f".format(it)} (below threshold ${"%.2f".format(filter.minSimilarity)}). Try lowering the minimum similarity in Filters or trying another query."
                             } ?: "Try adjusting your query or clearing active category/color filters.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -273,12 +314,86 @@ fun GalleryGridScreen(
     if (showFilterSheet) {
         FilterSortSheet(
             filter = filter,
+            isSimilaritySearchActive = isSimilaritySearchActive,
             categories = categories,
             colors = colors,
             onFilterChange = onFilterChange,
             onReset = onResetFilters,
             onDismiss = { showFilterSheet = false },
         )
+    }
+
+    if (showDiagnostics) {
+        AlertDialog(
+            onDismissRequest = { showDiagnostics = false },
+            title = { Text("On-Device Model & Benchmarks") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Model Bundle: v${diagnostics.modelVersion}")
+                    Text("Model Storage: ${"%.2f".format(diagnostics.modelStorageMb)} MB")
+                    diagnostics.downloadTimeSec?.let { Text("Download Time: ${"%.1f".format(it)} s") }
+                    diagnostics.textModelLoadMs?.let { Text("Text Model Load: $it ms") }
+                    diagnostics.coldTextLatencyMs?.let { Text("Cold Text Inference: $it ms") }
+                    diagnostics.lastTextLatencyMs?.let { Text("Last Text Inference: $it ms") }
+                    diagnostics.lastEndToEndMs?.let { Text("Last End-to-End Search: $it ms") }
+                    Text("Heap Usage: ${"%.1f".format(diagnostics.nativeHeapMb)} MB")
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showDiagnostics = false }) { Text("Close") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun ModelSetupBanner(
+    progress: DownloadProgress?,
+    error: String?,
+    onDownloadClick: () -> Unit,
+) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+        ),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(12.dp),
+        ) {
+            Text(
+                text = "Offline Multilingual Search Setup (214.75 MB)",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (progress != null) {
+                Text(
+                    text = "${progress.statusText} (${"%.1f".format(progress.downloadedBytes / 1_048_576.0)} / ${"%.1f".format(progress.totalBytes / 1_048_576.0)} MB)",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                LinearProgressIndicator(
+                    progress = { progress.fraction },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                Text(
+                    text = error ?: "One-time verified SHA-256 download enables 100% offline Persian & English semantic search.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Button(onClick = onDownloadClick, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Outlined.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(
+                        text = if (error != null) "Retry Model Download" else "Download Offline Models (214.75 MB)",
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                }
+            }
+        }
     }
 }
 
