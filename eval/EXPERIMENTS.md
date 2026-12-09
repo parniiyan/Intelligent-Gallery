@@ -1,0 +1,69 @@
+# Multilingual Retrieval Experiments Log
+
+## 1. Environment & Dataset Configuration
+| Item | Information |
+| :--- | :--- |
+| **Run Date** | `2026-12-09` |
+| **Dataset** | `dataset/metadata.json` v1.0.0 — **60 images** (6 categories × 10 images, WebP <=1024px) |
+| **Benchmark** | `eval/queries_fa_en.json` v1.0.0 (`approved_locked`) — **24 paired FA/EN retrieval queries** + **6 paired FA/EN no-match queries** |
+| **Hardware** | Local Windows 11 laptop CPU (no GPU used for inference) |
+| **Software** | Python `3.13.7`, PyTorch `2.11.0+cpu`, ONNX `1.23.2`, ONNX Runtime `1.32.0` |
+| **Scripts** | `eval/benchmark.py` (FP32), `eval/export_and_quantize_candidates.py` (ONNX opset 17 + dynamic QUInt8) |
+
+---
+
+## 2. Candidate Checkpoints, Licenses & Preprocessing Specs
+
+| ID | Approach | Exact Checkpoint(s) & Commit SHA | License (Redistribution) | Exact Preprocessing |
+| :--- | :--- | :--- | :--- | :--- |
+| **A1** | Native Multilingual (SigLIP 2 Base) | `google/siglip2-base-patch16-224` (`75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2`) | **Apache-2.0** (Permitted: academic + GitHub Releases) | Image: RGB resize `224×224`, `mean=[0.5,0.5,0.5]`, `std=[0.5,0.5,0.5]`. Text: Gemma SentencePiece (256k), lowercase, `padding="max_length"`, `max_length=64`. Dim: `768`. |
+| **A2** | Native Multilingual (DistilBERT-CLIP) | Text: `sentence-transformers/clip-ViT-B-32-multilingual-v1` (`58edf8cada9e398793dca955574a48cbb7f18be2`)<br>Vision: `openai/clip-vit-base-patch32` (`3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268`) | **Apache-2.0** (text) + **MIT** (vision) (Permitted: academic + GitHub Releases) | Image: RGB bicubic resize shortest edge `224` + `224×224` center crop, `mean=[0.48145466, 0.4578275, 0.40821073]`, `std=[0.26862954, 0.26130258, 0.27577711]`. Text: Multilingual DistilBERT WordPiece (119k `vocab.txt`), `max_length=128`, attention-masked mean pool + linear projection `768→512`. Dim: `512`. |
+| **B** | FA→EN Translation + English CLIP | MT proxy: `Helsinki-NLP/opus-mt-mul-en` (`848eae0c1676cfce9bb791c200e8228e5a6396ff`)<br>CLIP: `openai/clip-vit-base-patch32` (`3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268`) | **CC-BY-4.0 / Apache-2.0** (MT proxy; ML Kit on Android ~30 MB) + **MIT** (CLIP) | Same CLIP `224×224` vision preprocessing. Text: FA→EN MT step followed by CLIP BPE (49k vocab, `max_length=77`). Dim: `512`. |
+
+---
+
+## 3. Retrieval Results (24 Paired FA/EN Queries)
+
+| Run | Precision | EN R@1 | EN R@5 | EN MRR | FA R@1 | FA R@5 | FA MRR | FA–EN Gap (R@1 / MRR) | FA End-to-End Latency |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **A1 (SigLIP 2)** | FP32 | `1.000` | `1.000` | `1.000` | `0.958` | `1.000` | `0.979` | `-0.042 / -0.021` | `136 ms` |
+| **A1 (SigLIP 2)** | **ONNX INT8** | `0.917` | `1.000` | `0.944` | **`0.750`** | `0.958` | `0.840` | `-0.167 / -0.105` | `98 ms` |
+| **A2 (M-CLIP)** | FP32 | `0.958` | `1.000` | `0.979` | `0.875` | `1.000` | `0.938` | `-0.083 / -0.042` | `20 ms` |
+| **A2 (M-CLIP)** | **ONNX INT8** | **`1.000`** | **`1.000`** | **`1.000`** | **`0.917`** | **`1.000`** | **`0.958`** | **`-0.083 / -0.042`** | **`12 ms`** |
+| **B (Translate+CLIP)** | FP32 | `1.000` | `1.000` | `1.000` | `0.292` | `0.458` | `0.394` | `-0.708 / -0.606` | `1406 ms` *(1345 ms MT + 61 ms CLIP)* |
+
+---
+
+## 4. No-Match Evaluation & Threshold Calibration (6 Paired FA/EN No-Match Queries)
+
+| Run | Calibrated Threshold | Balanced Accuracy | EN No-Match Det. / FP | FA No-Match Det. / FP | Max No-Match Score (EN / FA) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **A1 (SigLIP 2 FP32)** | `0.0321` | `1.000` | `1.000 / 0.000` | `1.000 / 0.000` | `0.0033 / 0.0206` |
+| **A1 (SigLIP 2 INT8)** | `0.0858` | `0.906` | `1.000 / 0.000` | `0.833 / 0.167` | `0.0534 / 0.0905` |
+| **A2 (M-CLIP FP32)** | `0.2597` | `0.917` | `1.000 / 0.000` | `0.833 / 0.167` | `0.2498 / 0.2695` |
+| **A2 (M-CLIP INT8)** | **`0.2664`** | **`0.927`** | **`1.000 / 0.000`** | **`0.833 / 0.167`** | `0.2568 / 0.2753` |
+| **B (Translate+CLIP FP32)** | `0.2747` | `0.760` | `1.000 / 0.000` | `1.000 / 0.000` | `0.2345 / 0.2722` |
+
+---
+
+## 5. ONNX Export, Quantization Degradation & Operator Compatibility
+
+| Model | Vision INT8 | Text INT8 | Total INT8 Size | FP32 vs. INT8 Cosine Parity (Image / Text) | ONNX Opset & Operator Verification |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **A1 (SigLIP 2)** | `94.5 MB` | `270.0 MB` | **`364.5 MB`** | **`0.7603`** *(severe drift)* / `0.9737` | Standard `ai.onnx` opset 17 (25 vision ops, 18 text ops); supported by `onnxruntime-android`. |
+| **A2 (M-CLIP)** | `84.5 MB` | `129.3 MB` | **`213.8 MB`** | **`0.9762`** / **`0.9972`** *(near-lossless)* | Standard `ai.onnx` opset 17 (23 vision ops, 30 text ops); supported by `onnxruntime-android`. |
+
+---
+
+## 6. Qualitative Failure Analysis & Key Findings
+1. **Why Approach B (Translate + CLIP) Failed on Persian (`FA R@1 = 0.29`):**
+   - `Helsinki-NLP/opus-mt-mul-en` suffers severe domain/corpus bias (Bible/religious corpora) on Persian phrases:
+     - `آبشار روی صخره‌ها` (*waterfall flowing over rocks*) → *"And the waters prevailed upon the rock face."*
+     - `تپه‌های شنی کویر هنگام غروب آفتاب` (*desert sand dunes at sunset*) → *"The feet of the deafman when he goeth up to the sun:"*
+     - `عکس نزدیک از یک گربه خانگی` (*close-up portrait of a domestic cat*) → *"Now the fig tree is near to one end of the spring..."*
+   - Even with a cleaner mobile translator (Google ML Kit, ~30 MB pack), translation introduces a second model download, extra latency, offline-unavailability failure modes, and error propagation that native multilingual encoders avoid.
+2. **Why Dynamic INT8 Broke SigLIP 2 Vision (`0.7603` cosine parity):**
+   - SigLIP 2 Base dominates in FP32 (`FA R@1 = 0.96`), but dynamic QUInt8 quantization causes severe activation/weight drift in its ViT vision tower, dropping Persian `R@1` by **-20.8 percentage points** (`0.958 → 0.750`) while still weighing `364.5 MB`.
+3. **Why A2 (Multilingual DistilBERT-CLIP INT8) Wins for Mobile Deployment:**
+   - Retains near-lossless cosine parity (`0.9762` image / `0.9972` text), achieves **EN R@1 = 1.00, FA R@1 = 0.92, FA R@5 = 1.00**, runs **8.2× faster** (`12 ms` vs. `98 ms`), is **41% smaller** (`213.8 MB` vs. `364.5 MB`), uses a simple WordPiece `vocab.txt` tokenizer, and is 100% Apache-2.0 / MIT licensed.
+   - *Remaining minor failure cases in A2:* `R03` (*waterfall*) ranks `img_006` (river gorge) #1 and `img_005` (waterfall) #2 in Persian; `R04` (*desert dunes at sunset*) ranks `img_046` (orange Icelandic mountain trail) #1 and `img_007` (dunes) #2 in Persian. Both are recovered at Top-2 (`Recall@5 = 1.00`).

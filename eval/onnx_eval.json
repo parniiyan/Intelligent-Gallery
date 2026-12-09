@@ -1,0 +1,549 @@
+{
+  "onnx_version": "1.23.2",
+  "onnxruntime_version": "1.32.0",
+  "A1_siglip2_int8": {
+    "vision_onnx": {
+      "fp32": {
+        "file": "vision_fp32.onnx",
+        "size_mb": 354.59,
+        "opsets": {
+          "ai.onnx": 17
+        },
+        "op_count": 23,
+        "ops": [
+          "Add",
+          "Cast",
+          "Concat",
+          "Constant",
+          "ConstantOfShape",
+          "Conv",
+          "Div",
+          "Expand",
+          "Gather",
+          "Gemm",
+          "LayerNormalization",
+          "MatMul",
+          "Mod",
+          "Mul",
+          "Reshape",
+          "Shape",
+          "Slice",
+          "Softmax",
+          "Squeeze",
+          "Tanh",
+          "Tile",
+          "Transpose",
+          "Unsqueeze"
+        ]
+      },
+      "int8": {
+        "file": "vision_int8.onnx",
+        "size_mb": 94.49,
+        "opsets": {
+          "ai.onnx": 17
+        },
+        "op_count": 25,
+        "ops": [
+          "Add",
+          "Cast",
+          "Concat",
+          "Constant",
+          "ConstantOfShape",
+          "ConvInteger",
+          "DequantizeLinear",
+          "Div",
+          "DynamicQuantizeLinear",
+          "Expand",
+          "Gather",
+          "LayerNormalization",
+          "MatMul",
+          "MatMulInteger",
+          "Mod",
+          "Mul",
+          "Reshape",
+          "Shape",
+          "Slice",
+          "Softmax",
+          "Squeeze",
+          "Tanh",
+          "Tile",
+          "Transpose",
+          "Unsqueeze"
+        ]
+      }
+    },
+    "text_onnx": {
+      "fp32": {
+        "file": "text_fp32.onnx",
+        "size_mb": 1077.14,
+        "opsets": {
+          "ai.onnx": 17
+        },
+        "op_count": 15,
+        "ops": [
+          "Add",
+          "Concat",
+          "Constant",
+          "Gather",
+          "Gemm",
+          "LayerNormalization",
+          "MatMul",
+          "Mul",
+          "Reshape",
+          "Shape",
+          "Slice",
+          "Softmax",
+          "Tanh",
+          "Transpose",
+          "Unsqueeze"
+        ]
+      },
+      "int8": {
+        "file": "text_int8.onnx",
+        "size_mb": 269.99,
+        "opsets": {
+          "ai.onnx": 17
+        },
+        "op_count": 18,
+        "ops": [
+          "Add",
+          "Cast",
+          "Concat",
+          "Constant",
+          "DequantizeLinear",
+          "DynamicQuantizeLinear",
+          "Gather",
+          "LayerNormalization",
+          "MatMul",
+          "MatMulInteger",
+          "Mul",
+          "Reshape",
+          "Shape",
+          "Slice",
+          "Softmax",
+          "Tanh",
+          "Transpose",
+          "Unsqueeze"
+        ]
+      }
+    },
+    "total_int8_mb": 364.48,
+    "avg_image_int8_ms": 931.0,
+    "fp32_vs_int8_cosine_parity": {
+      "image_mean_cosine": 0.76032,
+      "text_mean_cosine": 0.9737
+    },
+    "int8_eval": {
+      "en_retrieval": {
+        "recall@1": 0.9167,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 0.9444
+      },
+      "fa_retrieval": {
+        "recall@1": 0.75,
+        "recall@5": 0.9583,
+        "recall@10": 1.0,
+        "mrr": 0.8399
+      },
+      "fa_en_gap": {
+        "recall@1": -0.1667,
+        "recall@5": -0.0417,
+        "mrr": -0.1045
+      },
+      "threshold_calibration": {
+        "threshold": 0.0858,
+        "retrieval_pass_rate": 0.8958,
+        "no_match_detection_rate": 0.9167,
+        "balanced_accuracy": 0.9062
+      },
+      "en_no_match": {
+        "threshold": 0.0858,
+        "no_match_detection_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_top1_score": 0.0319,
+        "max_top1_score": 0.0534
+      },
+      "fa_no_match": {
+        "threshold": 0.0858,
+        "no_match_detection_rate": 0.8333,
+        "false_positive_rate": 0.1667,
+        "mean_top1_score": 0.0759,
+        "max_top1_score": 0.0905
+      },
+      "latency_ms": {
+        "en_query_ms": 104.6,
+        "fa_translation_ms": 0.0,
+        "fa_encode_ms": 98.0,
+        "fa_end_to_end_ms": 98.0
+      },
+      "failure_cases": [
+        {
+          "id": "R08",
+          "en": "giraffes in a zoo enclosure",
+          "fa": "زرافه‌ها در باغ وحش",
+          "expected": [
+            "img_014"
+          ],
+          "en_top3": [
+            "img_014",
+            "img_017",
+            "img_050"
+          ],
+          "fa_top3": [
+            "img_023",
+            "img_017",
+            "img_014"
+          ],
+          "en_top1_score": 0.0899,
+          "fa_top1_score": 0.0862
+        },
+        {
+          "id": "R11",
+          "en": "bridge over a river with green hills",
+          "fa": "پل روی رودخانه با تپه‌های سرسبز",
+          "expected": [
+            "img_023"
+          ],
+          "en_top3": [
+            "img_001",
+            "img_005",
+            "img_023"
+          ],
+          "fa_top3": [
+            "img_005",
+            "img_001",
+            "img_010"
+          ],
+          "en_top1_score": 0.0674,
+          "fa_top1_score": 0.0869
+        },
+        {
+          "id": "R13",
+          "en": "historic European street with old buildings",
+          "fa": "خیابان تاریخی با ساختمان‌های قدیمی",
+          "expected": [
+            "img_029",
+            "img_030"
+          ],
+          "en_top3": [
+            "img_030",
+            "img_029",
+            "img_052"
+          ],
+          "fa_top3": [
+            "img_023",
+            "img_030",
+            "img_052"
+          ],
+          "en_top1_score": 0.1055,
+          "fa_top1_score": 0.0988
+        },
+        {
+          "id": "R14",
+          "en": "fresh tomatoes and vegetables on a wooden table",
+          "fa": "گوجه‌فرنگی و سبزیجات تازه روی میز چوبی",
+          "expected": [
+            "img_012"
+          ],
+          "en_top3": [
+            "img_012",
+            "img_006",
+            "img_017"
+          ],
+          "fa_top3": [
+            "img_040",
+            "img_012",
+            "img_017"
+          ],
+          "en_top1_score": -0.0036,
+          "fa_top1_score": 0.0473
+        },
+        {
+          "id": "R15",
+          "en": "street market stall selling fresh fruit",
+          "fa": "غرفه بازار خیابانی با میوه‌های تازه",
+          "expected": [
+            "img_032",
+            "img_033"
+          ],
+          "en_top3": [
+            "img_033",
+            "img_032",
+            "img_029"
+          ],
+          "fa_top3": [
+            "img_031",
+            "img_033",
+            "img_036"
+          ],
+          "en_top1_score": 0.0648,
+          "fa_top1_score": 0.0859
+        },
+        {
+          "id": "R21",
+          "en": "people playing tennis on a court",
+          "fa": "افراد در حال بازی تنیس در زمین تنیس",
+          "expected": [
+            "img_049",
+            "img_050"
+          ],
+          "en_top3": [
+            "img_042",
+            "img_017",
+            "img_050"
+          ],
+          "fa_top3": [
+            "img_042",
+            "img_017",
+            "img_019"
+          ],
+          "en_top1_score": 0.0852,
+          "fa_top1_score": 0.1029
+        }
+      ],
+      "translations": []
+    }
+  },
+  "A2_mclip_int8": {
+    "vision_onnx": {
+      "fp32": {
+        "file": "vision_fp32.onnx",
+        "size_mb": 335.34,
+        "opsets": {
+          "ai.onnx": 17
+        },
+        "op_count": 20,
+        "ops": [
+          "Add",
+          "Cast",
+          "Concat",
+          "Constant",
+          "ConstantOfShape",
+          "Conv",
+          "Equal",
+          "Expand",
+          "Gather",
+          "LayerNormalization",
+          "MatMul",
+          "Mul",
+          "Reshape",
+          "Shape",
+          "Sigmoid",
+          "Slice",
+          "Softmax",
+          "Transpose",
+          "Unsqueeze",
+          "Where"
+        ]
+      },
+      "int8": {
+        "file": "vision_int8.onnx",
+        "size_mb": 84.53,
+        "opsets": {
+          "ai.onnx": 17
+        },
+        "op_count": 23,
+        "ops": [
+          "Add",
+          "Cast",
+          "Concat",
+          "Constant",
+          "ConstantOfShape",
+          "ConvInteger",
+          "DequantizeLinear",
+          "DynamicQuantizeLinear",
+          "Equal",
+          "Expand",
+          "Gather",
+          "LayerNormalization",
+          "MatMul",
+          "MatMulInteger",
+          "Mul",
+          "Reshape",
+          "Shape",
+          "Sigmoid",
+          "Slice",
+          "Softmax",
+          "Transpose",
+          "Unsqueeze",
+          "Where"
+        ]
+      }
+    },
+    "text_onnx": {
+      "fp32": {
+        "file": "text_fp32.onnx",
+        "size_mb": 515.6,
+        "opsets": {
+          "ai.onnx": 17
+        },
+        "op_count": 27,
+        "ops": [
+          "Add",
+          "And",
+          "Cast",
+          "Clip",
+          "Concat",
+          "Constant",
+          "ConstantOfShape",
+          "Div",
+          "Equal",
+          "Erf",
+          "Expand",
+          "Flatten",
+          "Gather",
+          "GreaterOrEqual",
+          "IsNaN",
+          "LayerNormalization",
+          "MatMul",
+          "Mul",
+          "Range",
+          "ReduceSum",
+          "Reshape",
+          "Shape",
+          "Slice",
+          "Softmax",
+          "Transpose",
+          "Unsqueeze",
+          "Where"
+        ]
+      },
+      "int8": {
+        "file": "text_int8.onnx",
+        "size_mb": 129.27,
+        "opsets": {
+          "ai.onnx": 17
+        },
+        "op_count": 30,
+        "ops": [
+          "Add",
+          "And",
+          "Cast",
+          "Clip",
+          "Concat",
+          "Constant",
+          "ConstantOfShape",
+          "DequantizeLinear",
+          "Div",
+          "DynamicQuantizeLinear",
+          "Equal",
+          "Erf",
+          "Expand",
+          "Flatten",
+          "Gather",
+          "GreaterOrEqual",
+          "IsNaN",
+          "LayerNormalization",
+          "MatMul",
+          "MatMulInteger",
+          "Mul",
+          "Range",
+          "ReduceSum",
+          "Reshape",
+          "Shape",
+          "Slice",
+          "Softmax",
+          "Transpose",
+          "Unsqueeze",
+          "Where"
+        ]
+      }
+    },
+    "total_int8_mb": 213.8,
+    "avg_image_int8_ms": 330.1,
+    "fp32_vs_int8_cosine_parity": {
+      "image_mean_cosine": 0.9762,
+      "text_mean_cosine": 0.99723
+    },
+    "int8_eval": {
+      "en_retrieval": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 1.0
+      },
+      "fa_retrieval": {
+        "recall@1": 0.9167,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 0.9583
+      },
+      "fa_en_gap": {
+        "recall@1": -0.0833,
+        "recall@5": 0.0,
+        "mrr": -0.0417
+      },
+      "threshold_calibration": {
+        "threshold": 0.2664,
+        "retrieval_pass_rate": 0.9375,
+        "no_match_detection_rate": 0.9167,
+        "balanced_accuracy": 0.9271
+      },
+      "en_no_match": {
+        "threshold": 0.2664,
+        "no_match_detection_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_top1_score": 0.2285,
+        "max_top1_score": 0.2568
+      },
+      "fa_no_match": {
+        "threshold": 0.2664,
+        "no_match_detection_rate": 0.8333,
+        "false_positive_rate": 0.1667,
+        "mean_top1_score": 0.245,
+        "max_top1_score": 0.2753
+      },
+      "latency_ms": {
+        "en_query_ms": 8.3,
+        "fa_translation_ms": 0.0,
+        "fa_encode_ms": 11.9,
+        "fa_end_to_end_ms": 11.9
+      },
+      "failure_cases": [
+        {
+          "id": "R03",
+          "en": "waterfall flowing over rocks",
+          "fa": "آبشار روی صخره‌ها",
+          "expected": [
+            "img_005"
+          ],
+          "en_top3": [
+            "img_005",
+            "img_006",
+            "img_010"
+          ],
+          "fa_top3": [
+            "img_006",
+            "img_005",
+            "img_023"
+          ],
+          "en_top1_score": 0.307,
+          "fa_top1_score": 0.288
+        },
+        {
+          "id": "R04",
+          "en": "desert sand dunes at sunset",
+          "fa": "تپه‌های شنی کویر هنگام غروب آفتاب",
+          "expected": [
+            "img_007",
+            "img_008"
+          ],
+          "en_top3": [
+            "img_007",
+            "img_008",
+            "img_046"
+          ],
+          "fa_top3": [
+            "img_046",
+            "img_007",
+            "img_003"
+          ],
+          "en_top1_score": 0.3359,
+          "fa_top1_score": 0.2684
+        }
+      ],
+      "translations": []
+    }
+  }
+}

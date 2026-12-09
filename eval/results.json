@@ -1,0 +1,840 @@
+{
+  "run_date": "2026-12-09",
+  "environment": {
+    "python": "3.13.7",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "torch": "2.15.0+cpu"
+  },
+  "dataset_version": "1.0.0",
+  "dataset_count": 60,
+  "benchmark_version": "1.0.0",
+  "results": {
+    "A1_siglip2": {
+      "en_retrieval": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 1.0
+      },
+      "fa_retrieval": {
+        "recall@1": 0.9583,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 0.9792
+      },
+      "fa_en_gap": {
+        "recall@1": -0.0417,
+        "recall@5": 0.0,
+        "mrr": -0.0208
+      },
+      "threshold_calibration": {
+        "threshold": 0.0321,
+        "retrieval_pass_rate": 1.0,
+        "no_match_detection_rate": 1.0,
+        "balanced_accuracy": 1.0
+      },
+      "en_no_match": {
+        "threshold": 0.0321,
+        "no_match_detection_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_top1_score": -0.0086,
+        "max_top1_score": 0.0033
+      },
+      "fa_no_match": {
+        "threshold": 0.0321,
+        "no_match_detection_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_top1_score": 0.0071,
+        "max_top1_score": 0.0206
+      },
+      "latency_ms": {
+        "en_query_ms": 138.6,
+        "fa_translation_ms": 0.0,
+        "fa_encode_ms": 136.2,
+        "fa_end_to_end_ms": 136.2
+      },
+      "failure_cases": [
+        {
+          "id": "R17",
+          "en": "freshly baked bread and cake dessert",
+          "fa": "نان تازه و دسر کیک",
+          "expected": [
+            "img_036",
+            "img_038",
+            "img_039",
+            "img_040"
+          ],
+          "en_top3": [
+            "img_040",
+            "img_036",
+            "img_039"
+          ],
+          "fa_top3": [
+            "img_031",
+            "img_040",
+            "img_036"
+          ],
+          "en_top1_score": 0.1008,
+          "fa_top1_score": 0.0865
+        }
+      ],
+      "translations": [],
+      "meta": {
+        "approach": "A1: Native Multilingual (SigLIP 2 Base)",
+        "checkpoint": "google/siglip2-base-patch16-224",
+        "license": "Apache-2.0",
+        "embedding_dim": 768,
+        "avg_image_encode_ms": 479.3,
+        "preprocessing": {
+          "image_size": "224x224",
+          "mean": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "std": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "tokenizer": "Gemma SentencePiece (256k vocab, lowercase, max_length=64, padding=max_length)"
+        }
+      }
+    },
+    "A2_mclip_distilbert": {
+      "en_retrieval": {
+        "recall@1": 0.9583,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 0.9792
+      },
+      "fa_retrieval": {
+        "recall@1": 0.875,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 0.9375
+      },
+      "fa_en_gap": {
+        "recall@1": -0.0833,
+        "recall@5": 0.0,
+        "mrr": -0.0417
+      },
+      "threshold_calibration": {
+        "threshold": 0.2597,
+        "retrieval_pass_rate": 0.9167,
+        "no_match_detection_rate": 0.9167,
+        "balanced_accuracy": 0.9167
+      },
+      "en_no_match": {
+        "threshold": 0.2597,
+        "no_match_detection_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_top1_score": 0.2245,
+        "max_top1_score": 0.2498
+      },
+      "fa_no_match": {
+        "threshold": 0.2597,
+        "no_match_detection_rate": 0.8333,
+        "false_positive_rate": 0.1667,
+        "mean_top1_score": 0.2439,
+        "max_top1_score": 0.2695
+      },
+      "latency_ms": {
+        "en_query_ms": 40.4,
+        "fa_translation_ms": 0.0,
+        "fa_encode_ms": 20.1,
+        "fa_end_to_end_ms": 20.1
+      },
+      "failure_cases": [
+        {
+          "id": "R03",
+          "en": "waterfall flowing over rocks",
+          "fa": "آبشار روی صخره‌ها",
+          "expected": [
+            "img_005"
+          ],
+          "en_top3": [
+            "img_005",
+            "img_006",
+            "img_010"
+          ],
+          "fa_top3": [
+            "img_006",
+            "img_005",
+            "img_001"
+          ],
+          "en_top1_score": 0.3049,
+          "fa_top1_score": 0.2871
+        },
+        {
+          "id": "R04",
+          "en": "desert sand dunes at sunset",
+          "fa": "تپه‌های شنی کویر هنگام غروب آفتاب",
+          "expected": [
+            "img_007",
+            "img_008"
+          ],
+          "en_top3": [
+            "img_008",
+            "img_007",
+            "img_009"
+          ],
+          "fa_top3": [
+            "img_046",
+            "img_007",
+            "img_003"
+          ],
+          "en_top1_score": 0.3341,
+          "fa_top1_score": 0.2672
+        },
+        {
+          "id": "R11",
+          "en": "bridge over a river with green hills",
+          "fa": "پل روی رودخانه با تپه‌های سرسبز",
+          "expected": [
+            "img_023"
+          ],
+          "en_top3": [
+            "img_024",
+            "img_023",
+            "img_006"
+          ],
+          "fa_top3": [
+            "img_024",
+            "img_023",
+            "img_001"
+          ],
+          "en_top1_score": 0.2512,
+          "fa_top1_score": 0.2552
+        }
+      ],
+      "translations": [],
+      "meta": {
+        "approach": "A2: Native Multilingual DistilBERT-CLIP",
+        "checkpoint": "sentence-transformers/clip-ViT-B-32-multilingual-v1 + openai/clip-vit-base-patch32",
+        "license": "Apache-2.0 (text) + MIT (vision)",
+        "embedding_dim": 512,
+        "avg_image_encode_ms": 208.4,
+        "preprocessing": {
+          "image_size": "224x224 bicubic + center crop",
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ],
+          "tokenizer": "DistilBERT multilingual WordPiece (119k vocab, max_length=128, mean pool + linear 768->512)"
+        }
+      }
+    },
+    "B_translate_clip": {
+      "en_retrieval": {
+        "recall@1": 1.0,
+        "recall@5": 1.0,
+        "recall@10": 1.0,
+        "mrr": 1.0
+      },
+      "fa_retrieval": {
+        "recall@1": 0.2917,
+        "recall@5": 0.4583,
+        "recall@10": 0.5833,
+        "mrr": 0.394
+      },
+      "fa_en_gap": {
+        "recall@1": -0.7083,
+        "recall@5": -0.5417,
+        "mrr": -0.606
+      },
+      "threshold_calibration": {
+        "threshold": 0.2747,
+        "retrieval_pass_rate": 0.5208,
+        "no_match_detection_rate": 1.0,
+        "balanced_accuracy": 0.7604
+      },
+      "en_no_match": {
+        "threshold": 0.2747,
+        "no_match_detection_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_top1_score": 0.2052,
+        "max_top1_score": 0.2345
+      },
+      "fa_no_match": {
+        "threshold": 0.2747,
+        "no_match_detection_rate": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_top1_score": 0.2529,
+        "max_top1_score": 0.2722
+      },
+      "latency_ms": {
+        "en_query_ms": 37.8,
+        "fa_translation_ms": 1345.3,
+        "fa_encode_ms": 60.6,
+        "fa_end_to_end_ms": 1405.9
+      },
+      "failure_cases": [
+        {
+          "id": "R01",
+          "en": "mountain lake landscape",
+          "fa": "منظره دریاچه کوهستانی",
+          "expected": [
+            "img_001",
+            "img_002"
+          ],
+          "en_top3": [
+            "img_001",
+            "img_002",
+            "img_045"
+          ],
+          "fa_top3": [
+            "img_010",
+            "img_001",
+            "img_009"
+          ],
+          "en_top1_score": 0.2808,
+          "fa_top1_score": 0.2504
+        },
+        {
+          "id": "R03",
+          "en": "waterfall flowing over rocks",
+          "fa": "آبشار روی صخره‌ها",
+          "expected": [
+            "img_005"
+          ],
+          "en_top3": [
+            "img_005",
+            "img_006",
+            "img_010"
+          ],
+          "fa_top3": [
+            "img_010",
+            "img_005",
+            "img_006"
+          ],
+          "en_top1_score": 0.2814,
+          "fa_top1_score": 0.2664
+        },
+        {
+          "id": "R04",
+          "en": "desert sand dunes at sunset",
+          "fa": "تپه‌های شنی کویر هنگام غروب آفتاب",
+          "expected": [
+            "img_007",
+            "img_008"
+          ],
+          "en_top3": [
+            "img_007",
+            "img_008",
+            "img_046"
+          ],
+          "fa_top3": [
+            "img_022",
+            "img_009",
+            "img_007"
+          ],
+          "en_top1_score": 0.3171,
+          "fa_top1_score": 0.2341
+        },
+        {
+          "id": "R06",
+          "en": "close-up portrait of a domestic cat",
+          "fa": "عکس نزدیک از یک گربه خانگی",
+          "expected": [
+            "img_011"
+          ],
+          "en_top3": [
+            "img_011",
+            "img_022",
+            "img_028"
+          ],
+          "fa_top3": [
+            "img_054",
+            "img_055",
+            "img_004"
+          ],
+          "en_top1_score": 0.2834,
+          "fa_top1_score": 0.2326
+        },
+        {
+          "id": "R07",
+          "en": "white dog running on green grass",
+          "fa": "سگ سفید در حال دویدن روی چمن سبز",
+          "expected": [
+            "img_013"
+          ],
+          "en_top3": [
+            "img_013",
+            "img_046",
+            "img_001"
+          ],
+          "fa_top3": [
+            "img_014",
+            "img_022",
+            "img_020"
+          ],
+          "en_top1_score": 0.3096,
+          "fa_top1_score": 0.226
+        },
+        {
+          "id": "R08",
+          "en": "giraffes in a zoo enclosure",
+          "fa": "زرافه‌ها در باغ وحش",
+          "expected": [
+            "img_014"
+          ],
+          "en_top3": [
+            "img_014",
+            "img_008",
+            "img_050"
+          ],
+          "fa_top3": [
+            "img_004",
+            "img_054",
+            "img_022"
+          ],
+          "en_top1_score": 0.3167,
+          "fa_top1_score": 0.2392
+        },
+        {
+          "id": "R09",
+          "en": "small bird perched on a tree branch",
+          "fa": "پرنده کوچک نشسته روی شاخه درخت",
+          "expected": [
+            "img_015",
+            "img_016"
+          ],
+          "en_top3": [
+            "img_015",
+            "img_016",
+            "img_022"
+          ],
+          "fa_top3": [
+            "img_011",
+            "img_025",
+            "img_032"
+          ],
+          "en_top1_score": 0.2802,
+          "fa_top1_score": 0.2032
+        },
+        {
+          "id": "R10",
+          "en": "people riding or standing with horses",
+          "fa": "افراد در حال اسب‌سواری یا کنار اسب‌ها",
+          "expected": [
+            "img_017",
+            "img_018",
+            "img_019",
+            "img_020"
+          ],
+          "en_top3": [
+            "img_017",
+            "img_019",
+            "img_018"
+          ],
+          "fa_top3": [
+            "img_010",
+            "img_025",
+            "img_009"
+          ],
+          "en_top1_score": 0.2854,
+          "fa_top1_score": 0.2356
+        },
+        {
+          "id": "R11",
+          "en": "bridge over a river with green hills",
+          "fa": "پل روی رودخانه با تپه‌های سرسبز",
+          "expected": [
+            "img_023"
+          ],
+          "en_top3": [
+            "img_023",
+            "img_024",
+            "img_006"
+          ],
+          "fa_top3": [
+            "img_060",
+            "img_028",
+            "img_059"
+          ],
+          "en_top1_score": 0.2412,
+          "fa_top1_score": 0.2792
+        },
+        {
+          "id": "R13",
+          "en": "historic European street with old buildings",
+          "fa": "خیابان تاریخی با ساختمان‌های قدیمی",
+          "expected": [
+            "img_029",
+            "img_030"
+          ],
+          "en_top3": [
+            "img_029",
+            "img_030",
+            "img_033"
+          ],
+          "fa_top3": [
+            "img_007",
+            "img_008",
+            "img_046"
+          ],
+          "en_top1_score": 0.2591,
+          "fa_top1_score": 0.2969
+        },
+        {
+          "id": "R14",
+          "en": "fresh tomatoes and vegetables on a wooden table",
+          "fa": "گوجه‌فرنگی و سبزیجات تازه روی میز چوبی",
+          "expected": [
+            "img_012"
+          ],
+          "en_top3": [
+            "img_012",
+            "img_033",
+            "img_038"
+          ],
+          "fa_top3": [
+            "img_054",
+            "img_033",
+            "img_055"
+          ],
+          "en_top1_score": 0.2933,
+          "fa_top1_score": 0.2325
+        },
+        {
+          "id": "R16",
+          "en": "cup of coffee on a table",
+          "fa": "فنجان قهوه روی میز",
+          "expected": [
+            "img_034",
+            "img_035",
+            "img_038"
+          ],
+          "en_top3": [
+            "img_034",
+            "img_035",
+            "img_038"
+          ],
+          "fa_top3": [
+            "img_058",
+            "img_059",
+            "img_060"
+          ],
+          "en_top1_score": 0.2678,
+          "fa_top1_score": 0.2431
+        },
+        {
+          "id": "R18",
+          "en": "football soccer players on a field",
+          "fa": "بازیکنان فوتبال در زمین بازی",
+          "expected": [
+            "img_041",
+            "img_042"
+          ],
+          "en_top3": [
+            "img_042",
+            "img_050",
+            "img_041"
+          ],
+          "fa_top3": [
+            "img_007",
+            "img_010",
+            "img_003"
+          ],
+          "en_top1_score": 0.2813,
+          "fa_top1_score": 0.2362
+        },
+        {
+          "id": "R19",
+          "en": "road cycling race with bicycles",
+          "fa": "مسابقه دوچرخه‌سواری در جاده",
+          "expected": [
+            "img_043",
+            "img_044"
+          ],
+          "en_top3": [
+            "img_044",
+            "img_043",
+            "img_047"
+          ],
+          "fa_top3": [
+            "img_028",
+            "img_060",
+            "img_051"
+          ],
+          "en_top1_score": 0.2541,
+          "fa_top1_score": 0.2371
+        },
+        {
+          "id": "R21",
+          "en": "people playing tennis on a court",
+          "fa": "افراد در حال بازی تنیس در زمین تنیس",
+          "expected": [
+            "img_049",
+            "img_050"
+          ],
+          "en_top3": [
+            "img_050",
+            "img_049",
+            "img_052"
+          ],
+          "fa_top3": [
+            "img_003",
+            "img_007",
+            "img_004"
+          ],
+          "en_top1_score": 0.3326,
+          "fa_top1_score": 0.251
+        },
+        {
+          "id": "R22",
+          "en": "marble statue and ancient sculpture",
+          "fa": "مجسمه مرمری و تندیس باستانی",
+          "expected": [
+            "img_054",
+            "img_055"
+          ],
+          "en_top3": [
+            "img_054",
+            "img_055",
+            "img_022"
+          ],
+          "fa_top3": [
+            "img_051",
+            "img_053",
+            "img_059"
+          ],
+          "en_top1_score": 0.2977,
+          "fa_top1_score": 0.2484
+        },
+        {
+          "id": "R24",
+          "en": "antique Persian floral carpet rug",
+          "fa": "فرش دستباف قدیمی با نقش گلدار",
+          "expected": [
+            "img_058",
+            "img_059",
+            "img_060"
+          ],
+          "en_top3": [
+            "img_058",
+            "img_059",
+            "img_060"
+          ],
+          "fa_top3": [
+            "img_028",
+            "img_027",
+            "img_058"
+          ],
+          "en_top1_score": 0.2981,
+          "fa_top1_score": 0.2456
+        }
+      ],
+      "translations": [
+        {
+          "id": "R01",
+          "fa": "منظره دریاچه کوهستانی",
+          "en_ref": "mountain lake landscape",
+          "translated": "The sight of the Mountain Sea"
+        },
+        {
+          "id": "R02",
+          "fa": "مسیر یا ریل قطار در میان جنگل پاییزی",
+          "en_ref": "path or railway through an autumn forest",
+          "translated": "Maser, or Reile, in the midst of the wood,"
+        },
+        {
+          "id": "R03",
+          "fa": "آبشار روی صخره‌ها",
+          "en_ref": "waterfall flowing over rocks",
+          "translated": "And the waters prevailed upon the rock face."
+        },
+        {
+          "id": "R04",
+          "fa": "تپه‌های شنی کویر هنگام غروب آفتاب",
+          "en_ref": "desert sand dunes at sunset",
+          "translated": "The feet of the deafman when he goeth up to the sun:"
+        },
+        {
+          "id": "R05",
+          "fa": "امواج دریا هنگام غروب خورشید",
+          "en_ref": "ocean waves at sunset",
+          "translated": "The waves of the sea were tossed by a great wind blowing."
+        },
+        {
+          "id": "R06",
+          "fa": "عکس نزدیک از یک گربه خانگی",
+          "en_ref": "close-up portrait of a domestic cat",
+          "translated": "\"Now the fig tree is near to one end of the spring, and is near to the spring of the spring."
+        },
+        {
+          "id": "R07",
+          "fa": "سگ سفید در حال دویدن روی چمن سبز",
+          "en_ref": "white dog running on green grass",
+          "translated": "A white horse, and the one seated on it had a bow; and a crown was given him, and he went out conquering and to complete his conquest."
+        },
+        {
+          "id": "R08",
+          "fa": "زرافه‌ها در باغ وحش",
+          "en_ref": "giraffes in a zoo enclosure",
+          "translated": "In the garden of Eden, the tree of the knowledge of good and evil was something to be longed for to the tree of the knowledge of good and bad."
+        },
+        {
+          "id": "R09",
+          "fa": "پرنده کوچک نشسته روی شاخه درخت",
+          "en_ref": "small bird perched on a tree branch",
+          "translated": "Screen %s has zero size"
+        },
+        {
+          "id": "R10",
+          "fa": "افراد در حال اسب‌سواری یا کنار اسب‌ها",
+          "en_ref": "people riding or standing with horses",
+          "translated": "They are now on the other side of the sea, on the other side of the sea."
+        },
+        {
+          "id": "R11",
+          "fa": "پل روی رودخانه با تپه‌های سرسبز",
+          "en_ref": "bridge over a river with green hills",
+          "translated": "The floor of the house with its covering of sealskin,"
+        },
+        {
+          "id": "R12",
+          "fa": "خط افق شهر و آسمان‌خراش‌ها در شب",
+          "en_ref": "city skyline with skyscrapers at night",
+          "translated": "The way of the city, and the goings out of it by night."
+        },
+        {
+          "id": "R13",
+          "fa": "خیابان تاریخی با ساختمان‌های قدیمی",
+          "en_ref": "historic European street with old buildings",
+          "translated": "A wilderness of deserts, with the works of ancient times;"
+        },
+        {
+          "id": "R14",
+          "fa": "گوجه‌فرنگی و سبزیجات تازه روی میز چوبی",
+          "en_ref": "fresh tomatoes and vegetables on a wooden table",
+          "translated": "The fig tree, and the new herb, with its fruit in it, stood firm on the leaves of the trees."
+        },
+        {
+          "id": "R15",
+          "fa": "غرفه بازار خیابانی با میوه‌های تازه",
+          "en_ref": "street market stall selling fresh fruit",
+          "translated": "Stranger than tabrets with new fruit."
+        },
+        {
+          "id": "R16",
+          "fa": "فنجان قهوه روی میز",
+          "en_ref": "cup of coffee on a table",
+          "translated": "The hangings of the court were of fine twined linen."
+        },
+        {
+          "id": "R17",
+          "fa": "نان تازه و دسر کیک",
+          "en_ref": "freshly baked bread and cake dessert",
+          "translated": "fresh and tender bread"
+        },
+        {
+          "id": "R18",
+          "fa": "بازیکنان فوتبال در زمین بازی",
+          "en_ref": "football soccer players on a field",
+          "translated": "Open your mouth in the earth. Open your mouth in the dust."
+        },
+        {
+          "id": "R19",
+          "fa": "مسابقه دوچرخه‌سواری در جاده",
+          "en_ref": "road cycling race with bicycles",
+          "translated": "the second row, a sardius; the second row, a jacinth; the first row, a jacinth; the second row, a jacinth; the second row, a chrysolite; the second row, a chrysolite; the first row; the first row"
+        },
+        {
+          "id": "R20",
+          "fa": "چوب اسکی و تجهیزات زمستانی روی برف",
+          "en_ref": "skis and winter equipment in the snow",
+          "translated": "Snowflakes, snowflakes, snowflakes,"
+        },
+        {
+          "id": "R21",
+          "fa": "افراد در حال بازی تنیس در زمین تنیس",
+          "en_ref": "people playing tennis on a court",
+          "translated": "The men who traveled with him stood speechless, hearing the word,"
+        },
+        {
+          "id": "R22",
+          "fa": "مجسمه مرمری و تندیس باستانی",
+          "en_ref": "marble statue and ancient sculpture",
+          "translated": "Idumaea, Marmorai, and Timnath,"
+        },
+        {
+          "id": "R23",
+          "fa": "گیتار آکوستیک و ساز موسیقی",
+          "en_ref": "acoustic guitar musical instrument",
+          "translated": "Geitar Acoustic and Music Design"
+        },
+        {
+          "id": "R24",
+          "fa": "فرش دستباف قدیمی با نقش گلدار",
+          "en_ref": "antique Persian floral carpet rug",
+          "translated": "The ancient hemisphere, and the ancient hemisphere, with its pattern."
+        },
+        {
+          "id": "N01",
+          "fa": "خودروی اسپرت قرمز در بزرگراه",
+          "en_ref": "red sports car driving on a highway",
+          "translated": "The same is true of your seed. The earth is full of your productions. The earth is full of your productions. The earth is full of your productions. The earth is full of your productions."
+        },
+        {
+          "id": "N02",
+          "fa": "فضانورد شناور در فضا",
+          "en_ref": "astronaut floating in outer space",
+          "translated": "The Most High in the Outback"
+        },
+        {
+          "id": "N03",
+          "fa": "غواص در حال شنا روی صخره‌های مرجانی",
+          "en_ref": "scuba diver swimming over a coral reef",
+          "translated": "A noise is heard in the face of the stones of those who rise up against them."
+        },
+        {
+          "id": "N04",
+          "fa": "بشقاب سوشی ژاپنی با چاپستیک",
+          "en_ref": "Japanese sushi platter with chopsticks",
+          "translated": "Green Weave"
+        },
+        {
+          "id": "N05",
+          "fa": "لپ‌تاپ و گوشی هوشمند روی میز کار",
+          "en_ref": "laptop computer and smartphone on an office desk",
+          "translated": "The harp and the lyre are on their faces: the knob and the psaltery are on their faces."
+        },
+        {
+          "id": "N06",
+          "fa": "فیل در حال راه رفتن در دشت آفریقا",
+          "en_ref": "elephant walking in an African savanna",
+          "translated": "Now Philip was going down to the other side of the road into Africa."
+        }
+      ],
+      "meta": {
+        "approach": "B: FA->EN Translation + English CLIP ViT-B/32",
+        "checkpoint": "Helsinki-NLP/opus-mt-mul-en + openai/clip-vit-base-patch32",
+        "license": "CC-BY-4.0 / Apache-2.0 (MT eval proxy; ML Kit on Android) + MIT (CLIP)",
+        "embedding_dim": 512,
+        "avg_image_encode_ms": 208.4,
+        "preprocessing": {
+          "image_size": "224x224 bicubic + center crop",
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ],
+          "tokenizer": "CLIP BPE (49k vocab, max_length=77) + FA->EN MT step"
+        }
+      }
+    }
+  }
+}
