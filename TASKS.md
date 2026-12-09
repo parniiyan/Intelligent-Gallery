@@ -14,11 +14,11 @@
 ---
 
 ## Milestone 1: Dataset Sourcing, Licensing & Preprocessing Pipeline
-- [ ] Write automated image-fetching script (`pipeline/fetch_dataset.py`) for 60 verified open-license images across 6 distinct categories (10/category), prioritizing clear redistribution licenses (CC0, Public Domain, CC-BY, CC-BY-SA) and excluding any unclear terms
-- [ ] Record full provenance per image: original URL, source platform, author/creator, exact license/terms, attribution requirements, retrieval date, modified flag, and exact modifications
-- [ ] Write preprocessing script (`pipeline/preprocess.py`) to resize/convert images to WebP (<=1280px), record dimensions & file size, and extract dominant color labels/hex
-- [ ] Auto-generate `SOURCES.md` from verified licensing metadata and validate dataset integrity (60 readable images, 0 missing/unclear licenses, balanced categories)
-- [ ] **Checkpoint 1 Review**
+- [x] Write automated image-fetching script (`pipeline/fetch_dataset.py`) for 60 verified open-license images across 6 distinct categories (10/category), prioritizing clear redistribution licenses (CC0, Public Domain, CC-BY, CC-BY-SA) and excluding any unclear terms
+- [x] Record full provenance per image: original URL, source platform, author/creator, exact license/terms, attribution requirements, retrieval date, modified flag, and exact modifications
+- [x] Write preprocessing script (`pipeline/preprocess.py`) to resize/convert images to WebP (<=1024px), record dimensions & file size, and extract dominant color labels/hex
+- [x] Auto-generate `SOURCES.md` from verified licensing metadata and validate dataset integrity (60 readable images, 0 missing/unclear licenses, balanced categories)
+- [/] **Checkpoint 1 Review**
 
 ## Milestone 2: Automatic Image Captioning & Quality Log
 - [ ] Write offline captioning script (`pipeline/generate_captions.py`) using a free open-source captioning model and log its exact checkpoint, version, and license

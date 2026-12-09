@@ -141,12 +141,21 @@ def fetch_dataset(repo_root: Path) -> list[dict[str, Any]]:
 
     for category, queries in CATEGORY_QUERIES.items():
         collected = 0
-        for query in queries:
+        per_query_target = max(1, IMAGES_PER_CATEGORY // len(queries))
+        for q_idx, query in enumerate(queries):
             if collected >= IMAGES_PER_CATEGORY:
                 break
+            # Spread evenly across sub-queries (e.g. 2 per sub-query); last query fills any remainder
+            remaining_queries = len(queries) - q_idx
+            quota = (
+                IMAGES_PER_CATEGORY - collected
+                if remaining_queries == 1
+                else min(per_query_target, IMAGES_PER_CATEGORY - collected)
+            )
+            taken_here = 0
             pages = _search_commons(session, query, limit=18)
             for page in pages:
-                if collected >= IMAGES_PER_CATEGORY:
+                if taken_here >= quota or collected >= IMAGES_PER_CATEGORY:
                     break
                 cand = _extract_candidate(page)
                 if not cand or cand["original_url"] in seen_urls:
@@ -168,12 +177,14 @@ def fetch_dataset(repo_root: Path) -> list[dict[str, Any]]:
 
                 seen_urls.add(cand["original_url"])
                 collected += 1
+                taken_here += 1
                 manifest.append(
                     {
                         "id": f"img_{global_idx:03d}",
                         "filename": f"{category}_{collected:02d}.webp",
                         "raw_filename": raw_filename,
                         "category": category,
+                        "subtopic": query,
                         "source_platform": "Wikimedia Commons",
                         "original_url": cand["original_url"],
                         "author": cand["author"],
@@ -199,6 +210,8 @@ def fetch_dataset(repo_root: Path) -> list[dict[str, Any]]:
         out_images_dir=repo_root / "dataset" / "images",
         out_metadata_path=repo_root / "dataset" / "metadata.json",
         sources_md_path=repo_root / "SOURCES.md",
+        max_edge=1024,
+        quality=80,
     )
 
 
