@@ -1,0 +1,44 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Rounded gallery photo frame -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M31,29 L69,29 A7,7 0 0,1 76,36 L76,65 A7,7 0 0,1 69,72 L31,72 A7,7 0 0,1 24,65 L24,36 A7,7 0 0,1 31,29 Z" />
+
+    <!-- Subtle mountain landscape inside frame -->
+    <path
+        android:fillColor="#B3FFFFFF"
+        android:pathData="M29,66 L41,51 L49,59 L57,49 L68,66 Z" />
+
+    <!-- Sun dot -->
+    <path
+        android:fillColor="#FFFDE047"
+        android:pathData="M38,40 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+
+    <!-- AI sparkle top-right -->
+    <path
+        android:fillColor="#FFFDE047"
+        android:pathData="M78,24 L79.8,29.2 L85,31 L79.8,32.8 L78,38 L76.2,32.8 L71,31 L76.2,29.2 Z" />
+
+    <!-- Semantic search magnifying glass lens (bottom-right) -->
+    <path
+        android:fillColor="#FF312E81"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4.2"
+        android:pathData="M67,67 m-11,0 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0" />
+
+    <!-- Magnifying glass handle -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4.8"
+        android:strokeLineCap="round"
+        android:pathData="M75,75 L84,84" />
+</vector>

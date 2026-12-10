@@ -668,9 +668,14 @@ fun GalleryGridScreen(
     if (showDiagnostics) {
         AlertDialog(
             onDismissRequest = { showDiagnostics = false },
-            title = { Text("On-Device Model & Benchmarks") },
+            title = { Text("Lumina Gallery — Benchmarks") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "Developed by Parniyan Arif",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
                     Text("Model Bundle: v${diagnostics.modelVersion}")
                     Text("Model Storage: ${"%.2f".format(diagnostics.modelStorageMb)} MB")
                     diagnostics.downloadTimeSec?.let { Text("Download Time: ${"%.1f".format(it)} s") }
