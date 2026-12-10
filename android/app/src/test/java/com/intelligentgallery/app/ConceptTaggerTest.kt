@@ -19,7 +19,7 @@ class ConceptTaggerTest {
         assertTrue(metaFile.exists() && binFile.exists() && embFile.exists())
 
         val tagger = ConceptTagger.fromBytes(metaFile.readText(Charsets.UTF_8), binFile.readBytes())
-        val galleryIdx = EmbeddingIndex.fromFp16Bytes(embFile.readBytes(), count = 60, dim = 512)
+        val galleryIdx = EmbeddingIndex.fromFp16Bytes(embFile.readBytes(), count = 100, dim = 512)
 
         // img_001 is a mountain lake; img_012 is a blue-eyed cat
         val lakeTag = tagger.tagPhoto(galleryIdx.vectorAt(0))

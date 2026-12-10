@@ -27,6 +27,10 @@ class UserGalleryRepositoryTest {
         assertEquals("white", DominantColorExtractor.extractFromArgbPixels(solid(245, 245, 245)).first)
         assertEquals("black", DominantColorExtractor.extractFromArgbPixels(solid(20, 20, 20)).first)
         assertEquals("yellow", DominantColorExtractor.extractFromArgbPixels(solid(235, 210, 30)).first)
+        assertEquals("pink", DominantColorExtractor.extractFromArgbPixels(solid(235, 110, 170)).first)
+        assertEquals("teal", DominantColorExtractor.extractFromArgbPixels(solid(20, 125, 115)).first)
+        assertEquals("navy", DominantColorExtractor.extractFromArgbPixels(solid(20, 35, 90)).first)
+        assertEquals("beige", DominantColorExtractor.extractFromArgbPixels(solid(215, 198, 165)).first)
     }
 
     @Test

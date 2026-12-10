@@ -10,10 +10,20 @@ import kotlin.math.min
 object DominantColorExtractor {
 
     fun extractFromBitmap(bitmap: Bitmap): Pair<String, String> {
-        val thumb = Bitmap.createScaledBitmap(bitmap, 64, 64, true)
+        val w = bitmap.width
+        val h = bitmap.height
+        val cropped = if (w >= 20 && h >= 20) {
+            val mx = (w * 0.10f).toInt()
+            val my = (h * 0.10f).toInt()
+            Bitmap.createBitmap(bitmap, mx, my, (w - 2 * mx).coerceAtLeast(1), (h - 2 * my).coerceAtLeast(1))
+        } else {
+            bitmap
+        }
+        val thumb = Bitmap.createScaledBitmap(cropped, 64, 64, true)
         val pixels = IntArray(64 * 64)
         thumb.getPixels(pixels, 0, 64, 0, 0, 64, 64)
-        if (thumb !== bitmap) thumb.recycle()
+        if (thumb !== cropped) thumb.recycle()
+        if (cropped !== bitmap) cropped.recycle()
         return extractFromArgbPixels(pixels)
     }
 
@@ -80,14 +90,20 @@ object DominantColorExtractor {
 
     private fun classifyRgbToBucket(r: Int, g: Int, b: Int): String {
         val (hDeg, s, v) = rgbToHsv(r, g, b)
-        if (v < 0.16f) return "black"
-        if (s < 0.14f) return if (v > 0.82f) "white" else "gray"
-        if (hDeg in 15f..48f && v < 0.55f) return "brown"
-        if (hDeg < 15f || hDeg >= 340f) return "red"
-        if (hDeg < 42f) return "orange"
-        if (hDeg < 70f) return "yellow"
-        if (hDeg < 168f) return "green"
-        if (hDeg < 260f) return "blue"
-        return "purple"
+        if (v < 0.15f) return "black"
+        if (s < 0.13f) return if (v > 0.84f) "white" else "gray"
+        if (hDeg in 22f..55f && s < 0.36f && v >= 0.62f) return "beige"
+        if (hDeg in 12f..48f && v < 0.56f) return "brown"
+        if ((hDeg >= 315f || hDeg < 12f) && ((hDeg >= 325f && v >= 0.45f) || (v >= 0.68f && s < 0.62f))) return "pink"
+        if (hDeg < 14f || hDeg >= 342f) return "red"
+        if (hDeg < 38f) return "orange"
+        if (hDeg < 52f) return if (v < 0.82f) "gold" else "yellow"
+        if (hDeg < 72f) return if (v < 0.55f) "olive" else "yellow"
+        if (hDeg < 158f) return if (hDeg < 92f && s < 0.55f && v < 0.55f) "olive" else "green"
+        if (hDeg < 185f) return if (v < 0.65f) "teal" else "cyan"
+        if (hDeg < 208f) return if (v >= 0.55f) "cyan" else "teal"
+        if (hDeg < 258f) return if (v < 0.42f) "navy" else "blue"
+        if (hDeg < 325f) return "purple"
+        return "pink"
     }
 }

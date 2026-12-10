@@ -115,8 +115,8 @@ class SearchEngineTest {
         val binFile = File("src/main/assets/embeddings.fp16.bin")
         assertTrue("Expected bundled FP16 embeddings at ${binFile.absolutePath}", binFile.exists())
 
-        val index = EmbeddingIndex.fromFp16Bytes(binFile.readBytes(), count = 60, dim = 512)
-        assertEquals(60, index.size)
+        val index = EmbeddingIndex.fromFp16Bytes(binFile.readBytes(), count = 100, dim = 512)
+        assertEquals(100, index.size)
         assertEquals(512, index.dim)
 
         for (i in 0 until index.size) {

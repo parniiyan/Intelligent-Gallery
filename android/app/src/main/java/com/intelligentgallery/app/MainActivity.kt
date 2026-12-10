@@ -155,7 +155,7 @@ private fun IntelligentGalleryApp(
     var activeQueryImageModel by remember { mutableStateOf<Any?>(null) }
     var activeKeywordFallback by remember { mutableStateOf<String?>(null) }
     var isSearching by remember { mutableStateOf(false) }
-    var filter by remember { mutableStateOf(FilterState(sortOption = SortOption.FILENAME_ASC, topK = 60)) }
+    var filter by remember { mutableStateOf(FilterState(sortOption = SortOption.FILENAME_ASC, topK = 100)) }
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
@@ -459,7 +459,7 @@ private fun IntelligentGalleryApp(
                     activeKeywordFallback = null
                     filter = filter.copy(
                         sortOption = if (filter.sortOption == SortOption.SIMILARITY) SortOption.FILENAME_ASC else filter.sortOption,
-                        topK = maxOf(60, loadedImages.size),
+                        topK = maxOf(100, loadedImages.size),
                     )
                 },
                 onShowClosestAnyway = {
@@ -473,7 +473,7 @@ private fun IntelligentGalleryApp(
                 onResetFilters = {
                     filter = FilterState(
                         sortOption = if (isSimilaritySearchActive) SortOption.SIMILARITY else SortOption.FILENAME_ASC,
-                        topK = if (isSimilaritySearchActive) 20 else maxOf(60, loadedImages.size),
+                        topK = if (isSimilaritySearchActive) 20 else maxOf(100, loadedImages.size),
                     )
                 },
                 onImageClick = { id -> navController.navigate("detail/$id") },

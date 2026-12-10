@@ -51,7 +51,7 @@ def test_all_60_dataset_images_have_non_empty_captions_and_provenance():
     assert "caption_model" in data
     assert data["caption_model"]["checkpoint"] == "Salesforce/blip-image-captioning-base"
     assert data["caption_model"]["license"] == "BSD-3-Clause"
-    assert len(data["images"]) == 60
+    assert len(data["images"]) == 100
     for item in data["images"]:
         assert isinstance(item.get("caption"), str) and len(item["caption"].strip()) >= 8, (
             f"Missing or too-short caption for {item['id']}"

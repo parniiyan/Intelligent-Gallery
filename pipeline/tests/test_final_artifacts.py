@@ -11,8 +11,8 @@ def test_fp16_embeddings_binary_shape_and_unit_norms():
     bin_path = REPO_ROOT / "dataset" / "embeddings.fp16.bin"
     assert bin_path.exists()
     raw = bin_path.read_bytes()
-    assert len(raw) == 60 * 512 * 2
-    vecs = np.frombuffer(raw, dtype=np.float16).reshape(60, 512).astype(np.float32)
+    assert len(raw) == 100 * 512 * 2
+    vecs = np.frombuffer(raw, dtype=np.float16).reshape(100, 512).astype(np.float32)
     assert np.all(np.isfinite(vecs))
     norms = np.linalg.norm(vecs, axis=-1)
     assert np.allclose(norms, 1.0, atol=5e-3)

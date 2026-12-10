@@ -45,12 +45,19 @@ private enum class FilterSheetPage { MAIN, ALL_CATEGORIES, ALL_COLORS }
 
 private fun swatchColorFor(colorName: String): Color = when (colorName.lowercase()) {
     "red" -> Color(0xFFD32F2F)
+    "pink" -> Color(0xFFE91E63)
     "orange" -> Color(0xFFEF6C00)
+    "gold" -> Color(0xFFD4A017)
     "yellow" -> Color(0xFFFBC02D)
+    "olive" -> Color(0xFF6B7B2C)
     "green" -> Color(0xFF2E7D32)
+    "teal" -> Color(0xFF00796B)
+    "cyan" -> Color(0xFF00ACC1)
     "blue" -> Color(0xFF1976D2)
+    "navy" -> Color(0xFF1A237E)
     "purple" -> Color(0xFF7B1FA2)
     "brown" -> Color(0xFF6D4C41)
+    "beige" -> Color(0xFFD7C4A3)
     "white" -> Color(0xFFF5F5F5)
     "gray" -> Color(0xFF757575)
     "black" -> Color(0xFF212121)
@@ -58,7 +65,7 @@ private fun swatchColorFor(colorName: String): Color = when (colorName.lowercase
 }
 
 private fun contentColorForSwatch(colorName: String): Color = when (colorName.lowercase()) {
-    "yellow", "white" -> Color(0xFF1A1A1A)
+    "yellow", "white", "beige", "gold", "cyan" -> Color(0xFF1A1A1A)
     else -> Color.White
 }
 

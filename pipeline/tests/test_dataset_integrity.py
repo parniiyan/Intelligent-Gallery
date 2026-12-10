@@ -32,7 +32,7 @@ def test_dataset_has_at_least_60_balanced_licensed_images():
 
     data = json.loads(METADATA_PATH.read_text(encoding="utf-8"))
     images = data["images"]
-    assert len(images) == 60, f"Expected 60 images, found {len(images)}"
+    assert len(images) == 100, f"Expected 100 images, found {len(images)}"
 
     counts = Counter(item["category"] for item in images)
     assert len(counts) >= 6, f"Expected >=6 dynamic categories, found {dict(counts)}"

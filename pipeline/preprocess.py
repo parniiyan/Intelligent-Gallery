@@ -11,36 +11,60 @@ from pipeline.licensing import render_sources_markdown
 
 
 def _classify_rgb_to_bucket(r: int, g: int, b: int) -> str:
-    """Map an RGB triple to a canonical dominant color bucket."""
+    """Map an RGB triple to one of 17 accurate perceptual color buckets."""
     h, s, v = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
     h_deg = h * 360.0
 
-    if v < 0.16:
+    # Achromatic buckets (black / white / gray)
+    if v < 0.15:
         return "black"
-    if s < 0.14:
-        if v > 0.82:
+    if s < 0.13:
+        if v > 0.84:
             return "white"
         return "gray"
-    # Warm low-value hues look brown rather than red/orange/yellow
-    if 15.0 <= h_deg < 48.0 and v < 0.55:
+
+    # Light warm desaturated tones -> beige
+    if 22.0 <= h_deg < 55.0 and s < 0.36 and v >= 0.62:
+        return "beige"
+    # Dark warm hues -> brown
+    if 12.0 <= h_deg < 48.0 and v < 0.56:
         return "brown"
-    if h_deg < 15.0 or h_deg >= 340.0:
+    # Pink / rose (light/medium-high value reds & magentas)
+    if (h_deg >= 315.0 or h_deg < 12.0) and (
+        (h_deg >= 325.0 and v >= 0.45) or (v >= 0.68 and s < 0.62)
+    ):
+        return "pink"
+    if h_deg < 14.0 or h_deg >= 342.0:
         return "red"
-    if h_deg < 42.0:
+    if h_deg < 38.0:
         return "orange"
-    if h_deg < 70.0:
-        return "yellow"
-    if h_deg < 168.0:
-        return "green"
-    if h_deg < 260.0:
-        return "blue"
-    return "purple"
+    if h_deg < 52.0:
+        return "gold" if v < 0.82 else "yellow"
+    if h_deg < 72.0:
+        return "olive" if v < 0.55 else "yellow"
+    if h_deg < 158.0:
+        return "olive" if (h_deg < 92.0 and s < 0.55 and v < 0.55) else "green"
+    if h_deg < 185.0:
+        return "teal" if v < 0.65 else "cyan"
+    if h_deg < 208.0:
+        return "cyan" if v >= 0.55 else "teal"
+    if h_deg < 258.0:
+        return "navy" if v < 0.42 else "blue"
+    if h_deg < 325.0:
+        return "purple"
+    return "pink"
 
 
 def extract_dominant_color(img: Image.Image) -> tuple[str, str]:
-    """Return (canonical_color_label, hex_code) for an image."""
-    thumb = img.convert("RGB").resize((64, 64), Image.Resampling.BILINEAR)
-    quantized = thumb.quantize(colors=6, method=Image.Quantize.MEDIANCUT)
+    """Return (canonical_color_label, hex_code) using center-weighted perceptual quantization."""
+    rgb_img = img.convert("RGB")
+    # Center-crop slightly (inner 80%) to reduce dark border/vignette bias
+    w, h = rgb_img.size
+    if w >= 20 and h >= 20:
+        mx, my = int(w * 0.10), int(h * 0.10)
+        rgb_img = rgb_img.crop((mx, my, w - mx, h - my))
+    thumb = rgb_img.resize((64, 64), Image.Resampling.BILINEAR)
+    quantized = thumb.quantize(colors=8, method=Image.Quantize.MEDIANCUT)
     palette = quantized.getpalette() or []
     counts = sorted(quantized.getcolors() or [], reverse=True)
     if not counts:
@@ -51,11 +75,10 @@ def extract_dominant_color(img: Image.Image) -> tuple[str, str]:
     for count, idx in counts:
         rgb = (palette[idx * 3], palette[idx * 3 + 1], palette[idx * 3 + 2])
         _, sat, val = colorsys.rgb_to_hsv(rgb[0] / 255.0, rgb[1] / 255.0, rgb[2] / 255.0)
-        candidates.append((count, rgb, sat if val > 0.16 else 0.0))
+        candidates.append((count, rgb, sat if val > 0.15 else 0.0))
 
-    # Prefer the most common chromatic cluster when chromatic pixels represent >= 20%
-    chromatic = [c for c in candidates if c[2] >= 0.22]
-    if chromatic and sum(c[0] for c in chromatic) / total_pixels >= 0.20:
+    chromatic = [c for c in candidates if c[2] >= 0.20]
+    if chromatic and sum(c[0] for c in chromatic) / total_pixels >= 0.18:
         _, rgb, _ = chromatic[0]
     else:
         _, rgb, _ = candidates[0]

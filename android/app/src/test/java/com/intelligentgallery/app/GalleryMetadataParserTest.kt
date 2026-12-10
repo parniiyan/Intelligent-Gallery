@@ -14,7 +14,7 @@ class GalleryMetadataParserTest {
         assertTrue("Expected bundled asset file at ${assetFile.absolutePath}", assetFile.exists())
 
         val images = GalleryMetadataParser.parse(assetFile.readText(Charsets.UTF_8))
-        assertEquals(60, images.size)
+        assertEquals(100, images.size)
         assertTrue(images.flatMap { it.allCategories }.toSet().size >= 6)
 
         val first = images.first()
