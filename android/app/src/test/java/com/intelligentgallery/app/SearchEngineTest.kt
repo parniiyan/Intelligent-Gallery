@@ -81,9 +81,21 @@ class SearchEngineTest {
 
         val filtered = SearchEngine.filterAndSort(
             items = images.map { com.intelligentgallery.app.domain.SearchResult(it, similarity = null) },
-            filter = FilterState(category = "food", dominantColor = "blue"),
+            filter = FilterState(categories = setOf("food"), dominantColors = setOf("blue")),
         )
         assertEquals(listOf("img_003"), filtered.map { it.image.id })
+
+        val multiCategory = SearchEngine.filterAndSort(
+            items = images.map { com.intelligentgallery.app.domain.SearchResult(it, similarity = null) },
+            filter = FilterState(categories = setOf("nature", "animals")),
+        )
+        assertEquals(setOf("img_001", "img_002"), multiCategory.map { it.image.id }.toSet())
+
+        val multiColor = SearchEngine.filterAndSort(
+            items = images.map { com.intelligentgallery.app.domain.SearchResult(it, similarity = null) },
+            filter = FilterState(dominantColors = setOf("green", "brown")),
+        )
+        assertEquals(setOf("img_001", "img_002"), multiColor.map { it.image.id }.toSet())
 
         val bySize = SearchEngine.filterAndSort(
             items = images.map { com.intelligentgallery.app.domain.SearchResult(it, similarity = null) },

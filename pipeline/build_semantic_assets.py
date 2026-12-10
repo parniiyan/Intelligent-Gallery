@@ -128,9 +128,26 @@ def main() -> None:
     img_embs = _l2_normalize(img_embs)
 
     theme_embs = concept_embs[: len(THEMES)]
+    subj_embs = concept_embs[len(THEMES) : len(THEMES) + len(SUBJECTS)]
+    sett_embs = concept_embs[len(THEMES) + len(SUBJECTS) :]
+
+    stop_words = {"a", "an", "the", "of", "in", "on", "at", "by", "and", "or", "to", "with"}
+    water_words = {"lake", "ocean", "river", "waterfall", "beach", "waves"}
+
+    def _has_overlap(subj: str, sett: str) -> bool:
+        import re
+        s_w = {w for w in re.split(r"[^a-z]+", subj.lower()) if len(w) > 2 and w not in stop_words}
+        e_w = {w for w in re.split(r"[^a-z]+", sett.lower()) if len(w) > 2 and w not in stop_words}
+        if s_w & e_w:
+            return True
+        if "water" in e_w and (s_w & water_words):
+            return True
+        return False
+
     discovered_cats: set[str] = set()
     for idx, item in enumerate(images):
-        scores = theme_embs @ img_embs[idx]
+        v = img_embs[idx]
+        scores = theme_embs @ v
         order = np.argsort(-scores)
         best = float(scores[order[0]])
         chosen = [THEMES[k] for k in order[:3] if float(scores[k]) >= best - 0.025 and float(scores[k]) >= 0.235]
@@ -140,8 +157,22 @@ def main() -> None:
         item["category"] = chosen[0]
         discovered_cats.update(chosen)
 
+        # Generate clean caption with the exact same Option 1 open-vocabulary model as Android
+        ss = subj_embs @ v
+        s_idx = int(np.argmax(ss))
+        subj_phrase = SUBJECTS[s_idx] if float(ss[s_idx]) >= 0.22 else chosen[0].lower()
+
+        es = sett_embs @ v
+        e_idx = int(np.argmax(es))
+        sett_phrase = (
+            SETTINGS[e_idx]
+            if float(es[e_idx]) >= 0.245 and not _has_overlap(subj_phrase, SETTINGS[e_idx])
+            else ""
+        )
+        item["caption"] = f"A photo of {subj_phrase} {sett_phrase}." if sett_phrase else f"A photo of {subj_phrase}."
+
     DATASET_META.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"Auto-categorized 60 images into {len(discovered_cats)} dynamic content categories: {sorted(discovered_cats)}")
+    print(f"Auto-categorized & captioned 60 images into {len(discovered_cats)} dynamic categories")
 
     # 3. Pre-compute caption embeddings (60 x 512 FP16) for Dual-Index Semantic Fusion
     captions = [item["caption"] for item in images]

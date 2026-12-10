@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -134,6 +135,7 @@ private fun IntelligentGalleryApp(
     var recentQueries by remember { mutableStateOf(historyRepository.getRecentQueries()) }
 
     var activeModelDir by remember { mutableStateOf(downloadManager.activeBundleDir(manifest)) }
+    var bannerDismissed by rememberSaveable { mutableStateOf(false) }
     var textEncoder by remember { mutableStateOf<OnnxTextEncoder?>(null) }
     var visionEncoder by remember { mutableStateOf<OnnxVisionEncoder?>(null) }
     var downloadProgress by remember { mutableStateOf<DownloadProgress?>(null) }
@@ -431,9 +433,12 @@ private fun IntelligentGalleryApp(
                 filter = filter,
                 recentQueries = recentQueries,
                 isModelInstalled = activeModelDir != null,
+                bannerDismissed = bannerDismissed,
                 downloadProgress = downloadProgress,
                 downloadError = downloadError,
                 diagnostics = diagnostics,
+                onDismissBanner = { bannerDismissed = true },
+                onShowBanner = { bannerDismissed = false },
                 onStartModelDownload = startDownload,
                 onPickImageSearch = {
                     photoPickerLauncher.launch(

@@ -11,9 +11,9 @@ enum class SortOption(val label: String) {
 }
 
 data class FilterState(
-    val category: String? = null,
-    val dominantColor: String? = null,
-    val minSimilarity: Float = SearchEngine.PROVISIONAL_TEXT_THRESHOLD,
+    val categories: Set<String> = emptySet(),
+    val dominantColors: Set<String> = emptySet(),
+    val minSimilarity: Float = SearchEngine.DEFAULT_RUNTIME_TEXT_THRESHOLD,
     val topK: Int = 20,
     val sortOption: SortOption = SortOption.SIMILARITY,
 )
@@ -125,10 +125,12 @@ object SearchEngine {
         filter: FilterState,
     ): List<SearchResult> {
         val narrowed = items.filter { item ->
-            val catOk = filter.category == null || filter.category.equals("All", ignoreCase = true) ||
-                item.image.allCategories.any { it.equals(filter.category, ignoreCase = true) }
-            val colorOk = filter.dominantColor == null || filter.dominantColor.equals("All", ignoreCase = true) ||
-                item.image.dominantColor.equals(filter.dominantColor, ignoreCase = true)
+            val catOk = filter.categories.isEmpty() ||
+                item.image.allCategories.any { imgCat ->
+                    filter.categories.any { sel -> imgCat.equals(sel, ignoreCase = true) }
+                }
+            val colorOk = filter.dominantColors.isEmpty() ||
+                filter.dominantColors.any { sel -> item.image.dominantColor.equals(sel, ignoreCase = true) }
             catOk && colorOk
         }
 
