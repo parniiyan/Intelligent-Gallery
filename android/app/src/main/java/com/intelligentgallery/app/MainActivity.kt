@@ -38,10 +38,9 @@ import com.intelligentgallery.app.data.GalleryRepository
 import com.intelligentgallery.app.data.SearchHistoryRepository
 import com.intelligentgallery.app.data.SharedPrefsHistoryStorage
 import com.intelligentgallery.app.data.UserGalleryRepository
-import com.intelligentgallery.app.domain.DominantColorExtractor
+import com.intelligentgallery.app.domain.ConceptTagger
 import com.intelligentgallery.app.domain.EmbeddingIndex
 import com.intelligentgallery.app.domain.FilterState
-import com.intelligentgallery.app.domain.OnDevicePhotoTagger
 import com.intelligentgallery.app.domain.SearchEngine
 import com.intelligentgallery.app.domain.SearchOutput
 import com.intelligentgallery.app.domain.SearchResult
@@ -60,6 +59,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+
+private enum class VectorSearchMode { TEXT_DUAL, IMAGE_VISUAL }
+
+private data class ActiveVectorQuery(
+    val label: String,
+    val vector: FloatArray,
+    val mode: VectorSearchMode,
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -115,10 +122,15 @@ private fun IntelligentGalleryApp(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+
     var baseImages by remember { mutableStateOf<List<GalleryImage>?>(null) }
-    var baseIndex by remember { mutableStateOf<EmbeddingIndex?>(null) }
+    var baseImageIndex by remember { mutableStateOf<EmbeddingIndex?>(null) }
+    var baseCaptionIndex by remember { mutableStateOf<EmbeddingIndex?>(null) }
+    var conceptTagger by remember { mutableStateOf<ConceptTagger?>(null) }
+
     var images by remember { mutableStateOf<List<GalleryImage>?>(null) }
     var embeddingIndex by remember { mutableStateOf<EmbeddingIndex?>(null) }
+    var captionIndex by remember { mutableStateOf<EmbeddingIndex?>(null) }
     var recentQueries by remember { mutableStateOf(historyRepository.getRecentQueries()) }
 
     var activeModelDir by remember { mutableStateOf(downloadManager.activeBundleDir(manifest)) }
@@ -137,7 +149,7 @@ private fun IntelligentGalleryApp(
     }
 
     var queryText by remember { mutableStateOf("") }
-    var activeVectorQuery by remember { mutableStateOf<Pair<String, FloatArray>?>(null) }
+    var activeVectorQuery by remember { mutableStateOf<ActiveVectorQuery?>(null) }
     var activeQueryImageModel by remember { mutableStateOf<Any?>(null) }
     var activeKeywordFallback by remember { mutableStateOf<String?>(null) }
     var isSearching by remember { mutableStateOf(false) }
@@ -146,12 +158,17 @@ private fun IntelligentGalleryApp(
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
             val bundledImgs = repository.loadImages()
-            val bundledIdx = repository.loadEmbeddingIndex()
-            val (userImgs, userVecs) = userGalleryRepository.loadAll()
+            val bundledImgIdx = repository.loadEmbeddingIndex()
+            val bundledCapIdx = repository.loadCaptionIndex()
+            val tagger = repository.loadConceptTagger()
+            val userLoaded = userGalleryRepository.loadAllWithCaptions()
             baseImages = bundledImgs
-            baseIndex = bundledIdx
-            images = bundledImgs + userImgs
-            embeddingIndex = bundledIdx.append(userVecs)
+            baseImageIndex = bundledImgIdx
+            baseCaptionIndex = bundledCapIdx
+            conceptTagger = tagger
+            images = bundledImgs + userLoaded.images
+            embeddingIndex = bundledImgIdx.append(userLoaded.imageVectors)
+            captionIndex = bundledCapIdx.append(userLoaded.captionVectors)
         }
     }
 
@@ -174,43 +191,49 @@ private fun IntelligentGalleryApp(
         contract = ActivityResultContracts.PickVisualMedia(),
     ) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val encoder = visionEncoder ?: return@rememberLauncherForActivityResult
+        val vEncoder = visionEncoder ?: return@rememberLauncherForActivityResult
+        val tEncoder = textEncoder
+        val tagger = conceptTagger ?: return@rememberLauncherForActivityResult
         val bImgs = baseImages ?: return@rememberLauncherForActivityResult
-        val bIdx = baseIndex ?: return@rememberLauncherForActivityResult
+        val bImgIdx = baseImageIndex ?: return@rememberLauncherForActivityResult
+        val bCapIdx = baseCaptionIndex ?: return@rememberLauncherForActivityResult
+
         isSearching = true
         scope.launch {
             val result = runCatching {
                 withContext(Dispatchers.Default) {
                     val bmp = decodeSoftwareBitmap(context, uri)
                     try {
-                        val (vec, encodeMs) = encoder.encode(bmp)
-                        val (domColor, _) = DominantColorExtractor.extractFromBitmap(bmp)
-                        val autoTag = OnDevicePhotoTagger.tagPhoto(
-                            embedding = vec,
-                            dominantColor = domColor,
-                            galleryImages = bImgs,
-                            galleryIndex = bIdx,
-                        )
+                        val (imgVec, encodeMs) = vEncoder.encode(bmp)
+                        // Open-vocabulary zero-shot dynamic multi-category + composed caption
+                        val autoTag = tagger.tagPhoto(imgVec)
+                        val capVec = tEncoder?.let { runCatching { it.encode(autoTag.caption).first }.getOrNull() }
                         userGalleryRepository.saveUserBitmapAndEntry(
                             bitmap = bmp,
                             categories = autoTag.categories,
                             caption = autoTag.caption,
-                            embedding = vec,
+                            embedding = imgVec,
+                            captionEmbedding = capVec,
                         )
-                        val (userImgs, userVecs) = userGalleryRepository.loadAll()
-                        Triple(bImgs + userImgs, bIdx.append(userVecs), encodeMs)
+                        val userLoaded = userGalleryRepository.loadAllWithCaptions()
+                        Triple(
+                            bImgs + userLoaded.images,
+                            bImgIdx.append(userLoaded.imageVectors) to bCapIdx.append(userLoaded.captionVectors),
+                            encodeMs,
+                        )
                     } finally {
                         bmp.recycle()
                     }
                 }
             }
             isSearching = false
-            result.onSuccess { (newImgs, newIdx, encodeMs) ->
+            result.onSuccess { (newImgs, newIndices, encodeMs) ->
                 images = newImgs
-                embeddingIndex = newIdx
+                embeddingIndex = newIndices.first
+                captionIndex = newIndices.second
                 filter = filter.copy(topK = maxOf(filter.topK, newImgs.size))
                 diagnostics = diagnostics.copy(
-                    visionModelLoadMs = encoder.loadTimeMs,
+                    visionModelLoadMs = vEncoder.loadTimeMs,
                     coldVisionLatencyMs = diagnostics.coldVisionLatencyMs ?: encodeMs,
                     lastVisionLatencyMs = encodeMs,
                     nativeHeapMb = currentHeapMb(),
@@ -245,7 +268,7 @@ private fun IntelligentGalleryApp(
                 activeKeywordFallback = null
                 queryText = ""
                 activeQueryImageModel = uri
-                activeVectorQuery = "Image Search" to vec
+                activeVectorQuery = ActiveVectorQuery("Image Search", vec, VectorSearchMode.IMAGE_VISUAL)
                 filter = filter.copy(
                     sortOption = SortOption.SIMILARITY,
                     minSimilarity = SearchEngine.PROVISIONAL_IMAGE_THRESHOLD,
@@ -265,8 +288,9 @@ private fun IntelligentGalleryApp(
     }
 
     val loadedImages = images
-    val loadedIndex = embeddingIndex
-    if (loadedImages == null || loadedIndex == null) {
+    val loadedImgIndex = embeddingIndex
+    val loadedCapIndex = captionIndex
+    if (loadedImages == null || loadedImgIndex == null) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
@@ -275,13 +299,30 @@ private fun IntelligentGalleryApp(
 
     val isSimilaritySearchActive = activeVectorQuery != null
 
-    val searchOutput: SearchOutput = remember(loadedImages, loadedIndex, activeVectorQuery, activeKeywordFallback, filter) {
+    val searchOutput: SearchOutput = remember(
+        loadedImages,
+        loadedImgIndex,
+        loadedCapIndex,
+        activeVectorQuery,
+        activeKeywordFallback,
+        filter,
+    ) {
+        val vecQuery = activeVectorQuery
         when {
-            activeVectorQuery != null -> {
-                SearchEngine.searchByVector(
-                    queryVector = activeVectorQuery!!.second,
+            vecQuery != null && vecQuery.mode == VectorSearchMode.TEXT_DUAL -> {
+                SearchEngine.searchByDualVector(
+                    queryVector = vecQuery.vector,
                     images = loadedImages,
-                    index = loadedIndex,
+                    imageIndex = loadedImgIndex,
+                    captionIndex = loadedCapIndex,
+                    filter = filter,
+                )
+            }
+            vecQuery != null -> {
+                SearchEngine.searchByVector(
+                    queryVector = vecQuery.vector,
+                    images = loadedImages,
+                    index = loadedImgIndex,
                     filter = filter,
                 )
             }
@@ -289,7 +330,7 @@ private fun IntelligentGalleryApp(
                 val q = activeKeywordFallback!!.trim().lowercase()
                 val matched = loadedImages.filter { img ->
                     img.caption.lowercase().contains(q) ||
-                        img.category.lowercase().contains(q) ||
+                        img.allCategories.any { it.lowercase().contains(q) } ||
                         img.dominantColor.lowercase().contains(q) ||
                         img.filename.lowercase().contains(q)
                 }.map { SearchResult(it, similarity = null) }
@@ -304,7 +345,7 @@ private fun IntelligentGalleryApp(
         }
     }
 
-    val activeLabel = activeVectorQuery?.first ?: activeKeywordFallback?.let { "Keyword: \"$it\"" }
+    val activeLabel = activeVectorQuery?.label ?: activeKeywordFallback?.let { "Keyword: \"$it\"" }
 
     val startDownload: () -> Unit = {
         if (downloadProgress == null) {
@@ -338,7 +379,7 @@ private fun IntelligentGalleryApp(
             val encoder = textEncoder
             if (encoder != null) {
                 isSearching = true
-                val formatted = QueryPromptFormatter.format(trimmed, manifest.provisionalTextThreshold)
+                val formatted = QueryPromptFormatter.format(trimmed)
                 scope.launch {
                     val t0 = System.nanoTime()
                     val encodedResult = runCatching {
@@ -349,7 +390,7 @@ private fun IntelligentGalleryApp(
                         val e2eMs = (System.nanoTime() - t0) / 1_000_000L
                         activeKeywordFallback = null
                         activeQueryImageModel = null
-                        activeVectorQuery = "Semantic: \"$trimmed\"" to vec
+                        activeVectorQuery = ActiveVectorQuery("Semantic: \"$trimmed\"", vec, VectorSearchMode.TEXT_DUAL)
                         filter = filter.copy(
                             sortOption = SortOption.SIMILARITY,
                             minSimilarity = formatted.defaultThreshold,
@@ -413,7 +454,7 @@ private fun IntelligentGalleryApp(
                     activeKeywordFallback = null
                     filter = filter.copy(
                         sortOption = if (filter.sortOption == SortOption.SIMILARITY) SortOption.FILENAME_ASC else filter.sortOption,
-                        topK = 60,
+                        topK = maxOf(60, loadedImages.size),
                     )
                 },
                 onShowClosestAnyway = {
@@ -427,7 +468,7 @@ private fun IntelligentGalleryApp(
                 onResetFilters = {
                     filter = FilterState(
                         sortOption = if (isSimilaritySearchActive) SortOption.SIMILARITY else SortOption.FILENAME_ASC,
-                        topK = if (isSimilaritySearchActive) 20 else 60,
+                        topK = if (isSimilaritySearchActive) 20 else maxOf(60, loadedImages.size),
                     )
                 },
                 onImageClick = { id -> navController.navigate("detail/$id") },
@@ -448,7 +489,11 @@ private fun IntelligentGalleryApp(
                             activeKeywordFallback = null
                             queryText = ""
                             activeQueryImageModel = target.imageModel
-                            activeVectorQuery = "Similar to ${target.filename}" to loadedIndex.vectorAt(idx)
+                            activeVectorQuery = ActiveVectorQuery(
+                                "Similar to ${target.filename}",
+                                loadedImgIndex.vectorAt(idx),
+                                VectorSearchMode.IMAGE_VISUAL,
+                            )
                             filter = filter.copy(
                                 sortOption = SortOption.SIMILARITY,
                                 minSimilarity = SearchEngine.PROVISIONAL_IMAGE_THRESHOLD,
@@ -461,11 +506,13 @@ private fun IntelligentGalleryApp(
                         scope.launch {
                             withContext(Dispatchers.IO) {
                                 userGalleryRepository.removeEntry(target.id)
-                                val (userImgs, userVecs) = userGalleryRepository.loadAll()
+                                val userLoaded = userGalleryRepository.loadAllWithCaptions()
                                 val bImgs = baseImages ?: return@withContext
-                                val bIdx = baseIndex ?: return@withContext
-                                images = bImgs + userImgs
-                                embeddingIndex = bIdx.append(userVecs)
+                                val bImgIdx = baseImageIndex ?: return@withContext
+                                val bCapIdx = baseCaptionIndex ?: return@withContext
+                                images = bImgs + userLoaded.images
+                                embeddingIndex = bImgIdx.append(userLoaded.imageVectors)
+                                captionIndex = bCapIdx.append(userLoaded.captionVectors)
                             }
                             navController.popBackStack()
                         }

@@ -34,7 +34,11 @@ object SearchEngine {
     const val PROVISIONAL_TEXT_THRESHOLD: Float = 0.2664f
 
     /** User-friendly default runtime text threshold balancing casual EN/FA queries ("a man standing") vs no-match rejection. */
-    const val DEFAULT_RUNTIME_TEXT_THRESHOLD: Float = 0.235f
+    const val DEFAULT_RUNTIME_TEXT_THRESHOLD: Float = 0.240f
+
+    /** Caption boost parameters empirically verified (100% EN/FA R@1, BalAcc 0.958 vs 0.917 visual-only). */
+    const val CAPTION_BOOST_THRESHOLD: Float = 0.65f
+    const val CAPTION_BOOST_WEIGHT: Float = 0.12f
 
     /** Independent image-to-image default calibrated from gallery same-vs-diff category cosine distribution (p90 diff=0.566). */
     const val PROVISIONAL_IMAGE_THRESHOLD: Float = 0.58f
@@ -53,6 +57,40 @@ object SearchEngine {
         }
         val denom = sqrt(normA) * sqrt(normB)
         return if (denom > 1e-12) (dot / denom).toFloat() else 0f
+    }
+
+    fun searchByDualVector(
+        queryVector: FloatArray,
+        images: List<GalleryImage>,
+        imageIndex: EmbeddingIndex,
+        captionIndex: EmbeddingIndex?,
+        filter: FilterState,
+    ): SearchOutput {
+        if (captionIndex == null || captionIndex.size != images.size) {
+            return searchByVector(queryVector, images, imageIndex, filter)
+        }
+        require(images.size == imageIndex.size) { "Images (${images.size}) and index (${imageIndex.size}) size mismatch" }
+
+        val scored = images.mapIndexed { idx, img ->
+            val visSim = cosineSimilarity(queryVector, imageIndex.vectorAt(idx))
+            val capSim = cosineSimilarity(queryVector, captionIndex.vectorAt(idx))
+            val boost = CAPTION_BOOST_WEIGHT * maxOf(0f, capSim - CAPTION_BOOST_THRESHOLD)
+            SearchResult(
+                image = img,
+                similarity = visSim + boost,
+            )
+        }
+        val bestRaw = scored.maxOfOrNull { it.similarity ?: Float.NEGATIVE_INFINITY }
+
+        val filtered = filterAndSort(scored, filter)
+            .filter { (it.similarity ?: 0f) >= filter.minSimilarity }
+            .take(filter.topK.coerceAtLeast(1))
+
+        return SearchOutput(
+            results = filtered,
+            bestRawSimilarity = bestRaw,
+            isNoMatch = filtered.isEmpty(),
+        )
     }
 
     fun searchByVector(

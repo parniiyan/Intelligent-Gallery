@@ -13,6 +13,12 @@ import java.nio.ByteOrder
 import java.time.LocalDate
 import kotlin.math.roundToInt
 
+data class LoadedUserGallery(
+    val images: List<GalleryImage>,
+    val imageVectors: List<FloatArray>,
+    val captionVectors: List<FloatArray>,
+)
+
 class UserGalleryRepository(
     private val storageDir: File,
     private val embeddingDim: Int = GalleryRepository.EMBEDDING_DIM,
@@ -23,31 +29,47 @@ class UserGalleryRepository(
     }
     private val metaFile = File(storageDir, "user_metadata.json")
     private val embFile = File(storageDir, "user_embeddings.bin")
+    private val capEmbFile = File(storageDir, "user_caption_embeddings.bin")
 
     fun loadAll(): Pair<List<GalleryImage>, List<FloatArray>> {
-        if (!metaFile.exists() || !embFile.exists()) return emptyList<GalleryImage>() to emptyList()
+        val loaded = loadAllWithCaptions()
+        return loaded.images to loaded.imageVectors
+    }
+
+    fun loadAllWithCaptions(): LoadedUserGallery {
+        if (!metaFile.exists() || !embFile.exists()) {
+            return LoadedUserGallery(emptyList(), emptyList(), emptyList())
+        }
         val images = runCatching {
             json.decodeFromString<List<GalleryImage>>(metaFile.readText(Charsets.UTF_8))
         }.getOrDefault(emptyList())
-        if (images.isEmpty()) return emptyList<GalleryImage>() to emptyList()
+        if (images.isEmpty()) return LoadedUserGallery(emptyList(), emptyList(), emptyList())
 
-        val raw = embFile.readBytes()
         val expectedBytes = images.size * embeddingDim * 4
-        if (raw.size != expectedBytes) return emptyList<GalleryImage>() to emptyList()
+        val raw = embFile.readBytes()
+        if (raw.size != expectedBytes) return LoadedUserGallery(emptyList(), emptyList(), emptyList())
 
-        val buf = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN)
-        val vectors = List(images.size) {
-            FloatArray(embeddingDim) { buf.float }.also { EmbeddingIndex.l2NormalizeInPlace(it) }
+        val imageVecs = decodeFloatVectors(raw, images.size)
+        val captionVecs = if (capEmbFile.exists() && capEmbFile.length().toInt() == expectedBytes) {
+            decodeFloatVectors(capEmbFile.readBytes(), images.size)
+        } else {
+            // Backward compatibility if earlier user photos lacked caption embeddings
+            imageVecs.map { it.copyOf() }
         }
-        return images to vectors
+        return LoadedUserGallery(images, imageVecs, captionVecs)
     }
 
-    fun addEntry(image: GalleryImage, embedding: FloatArray) {
+    fun addEntry(image: GalleryImage, embedding: FloatArray, captionEmbedding: FloatArray? = null) {
         require(embedding.size == embeddingDim) { "Expected dim $embeddingDim, got ${embedding.size}" }
         storageDir.mkdirs()
-        val (existingImages, existingVecs) = loadAll()
-        val normVec = embedding.copyOf().also { EmbeddingIndex.l2NormalizeInPlace(it) }
-        saveAll(existingImages + image, existingVecs + normVec)
+        val existing = loadAllWithCaptions()
+        val normImg = embedding.copyOf().also { EmbeddingIndex.l2NormalizeInPlace(it) }
+        val normCap = (captionEmbedding ?: embedding).copyOf().also { EmbeddingIndex.l2NormalizeInPlace(it) }
+        saveAll(
+            existing.images + image,
+            existing.imageVectors + normImg,
+            existing.captionVectors + normCap,
+        )
     }
 
     fun saveUserBitmapAndEntry(
@@ -55,6 +77,7 @@ class UserGalleryRepository(
         categories: List<String>,
         caption: String,
         embedding: FloatArray,
+        captionEmbedding: FloatArray? = null,
     ): GalleryImage {
         storageDir.mkdirs()
         val ts = System.currentTimeMillis()
@@ -90,8 +113,8 @@ class UserGalleryRepository(
         val height = resized.height
         if (resized !== bitmap) resized.recycle()
 
-        val cleanCats = categories.map { it.trim().lowercase() }.filter { it.isNotBlank() }.distinct()
-            .ifEmpty { listOf("personal") }
+        val cleanCats = categories.map { it.trim() }.filter { it.isNotBlank() }.distinct()
+            .ifEmpty { listOf("Uncategorized") }
 
         val image = GalleryImage(
             id = id,
@@ -103,7 +126,7 @@ class UserGalleryRepository(
             fileSizeBytes = outFile.length(),
             dominantColor = colorLabel,
             dominantColorHex = colorHex,
-            caption = caption.trim().ifBlank { "A $colorLabel ${cleanCats.joinToString(" & ")} photo." },
+            caption = caption.trim().ifBlank { "A $colorLabel photo." },
             sourcePlatform = "Device Gallery",
             originalUrl = "",
             author = "Device User",
@@ -112,31 +135,49 @@ class UserGalleryRepository(
             attributionText = "Added locally by user",
             retrievedAt = LocalDate.now().toString(),
             modified = true,
-            modifications = "Resized to <=1024px longest edge, converted to WebP (q=80), auto-tagged & embedded on-device with vision_int8.onnx",
+            modifications = "Resized to <=1024px longest edge, converted to WebP (q=80), auto-tagged & embedded on-device with CLIP",
             localFilePath = outFile.absolutePath,
             isUserAdded = true,
         )
-        addEntry(image, embedding)
+        addEntry(image, embedding, captionEmbedding)
         return image
     }
 
     fun removeEntry(imageId: String) {
-        val (existingImages, existingVecs) = loadAll()
-        val idx = existingImages.indexOfFirst { it.id == imageId }
+        val existing = loadAllWithCaptions()
+        val idx = existing.images.indexOfFirst { it.id == imageId }
         if (idx < 0) return
-        existingImages[idx].localFilePath?.let { File(it).delete() }
-        val remainingImages = existingImages.filterIndexed { i, _ -> i != idx }
-        val remainingVecs = existingVecs.filterIndexed { i, _ -> i != idx }
-        saveAll(remainingImages, remainingVecs)
+        existing.images[idx].localFilePath?.let { File(it).delete() }
+        saveAll(
+            existing.images.filterIndexed { i, _ -> i != idx },
+            existing.imageVectors.filterIndexed { i, _ -> i != idx },
+            existing.captionVectors.filterIndexed { i, _ -> i != idx },
+        )
     }
 
-    private fun saveAll(images: List<GalleryImage>, vectors: List<FloatArray>) {
-        storageDir.mkdirs()
-        metaFile.writeText(json.encodeToString(images), Charsets.UTF_8)
+    private fun decodeFloatVectors(raw: ByteArray, count: Int): List<FloatArray> {
+        val buf = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN)
+        return List(count) {
+            FloatArray(embeddingDim) { buf.float }.also { EmbeddingIndex.l2NormalizeInPlace(it) }
+        }
+    }
+
+    private fun encodeFloatVectors(vectors: List<FloatArray>): ByteArray {
         val buf = ByteBuffer.allocate(vectors.size * embeddingDim * 4).order(ByteOrder.LITTLE_ENDIAN)
         for (vec in vectors) {
             for (v in vec) buf.putFloat(v)
         }
-        embFile.writeBytes(buf.array())
+        return buf.array()
+    }
+
+    private fun saveAll(
+        images: List<GalleryImage>,
+        imageVectors: List<FloatArray>,
+        captionVectors: List<FloatArray>,
+    ) {
+        storageDir.mkdirs()
+        metaFile.writeText(json.encodeToString(images), Charsets.UTF_8)
+        embFile.writeBytes(encodeFloatVectors(imageVectors))
+        capEmbFile.writeBytes(encodeFloatVectors(captionVectors))
     }
 }

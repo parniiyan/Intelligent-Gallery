@@ -15,7 +15,7 @@ class GalleryMetadataParserTest {
 
         val images = GalleryMetadataParser.parse(assetFile.readText(Charsets.UTF_8))
         assertEquals(60, images.size)
-        assertEquals(6, images.map { it.category }.toSet().size)
+        assertTrue(images.flatMap { it.allCategories }.toSet().size >= 6)
 
         val first = images.first()
         assertEquals("img_001", first.id)

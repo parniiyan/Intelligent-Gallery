@@ -1,6 +1,5 @@
 package com.intelligentgallery.app.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,13 +11,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -26,33 +25,32 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudDownload
-import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,8 +59,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -76,9 +75,7 @@ import com.intelligentgallery.app.domain.FilterState
 import com.intelligentgallery.app.domain.SearchResult
 import com.intelligentgallery.app.ml.DeviceDiagnostics
 import com.intelligentgallery.app.ml.DownloadProgress
-import com.intelligentgallery.app.ui.theme.parseHexColor
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GalleryGridScreen(
     allImages: List<GalleryImage>,
@@ -112,51 +109,136 @@ fun GalleryGridScreen(
     val focusManager = LocalFocusManager.current
     val categories = remember(allImages) { allImages.flatMap { it.allCategories }.distinct().sorted() }
     val colors = remember(allImages) { allImages.map { it.dominantColor }.distinct().sorted() }
+
     var showFilterSheet by remember { mutableStateOf(false) }
     var showDiagnostics by remember { mutableStateOf(false) }
+    var showOverflowMenu by remember { mutableStateOf(false) }
     var bannerDismissed by remember { mutableStateOf(false) }
+    var isSearchFocused by remember { mutableStateOf(false) }
 
     val activeFilterCount = listOfNotNull(filter.category, filter.dominantColor).size
 
     Scaffold(
         floatingActionButton = {
             if (isModelInstalled) {
-                FloatingActionButton(onClick = onAddPhotoClick) {
+                FloatingActionButton(
+                    onClick = {
+                        focusManager.clearFocus()
+                        onAddPhotoClick()
+                    },
+                ) {
                     Icon(Icons.Outlined.Add, contentDescription = "Add Photo to Gallery")
                 }
             }
         },
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = "Intelligent Gallery",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .padding(bottom = innerPadding.calculateBottomPadding()),
+        ) {
+            // Single sleek pill search bar — primary focus of the screen
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
+                tonalElevation = 2.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                ) {
+                    if (isSearching) {
+                        CircularProgressIndicator(
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(20.dp),
                         )
-                        Text(
-                            text = activeSearchLabel?.let { label ->
-                                val lat = lastLatencyMs?.let { " • ${it}ms" } ?: ""
-                                "$label • ${results.size} shown$lat"
-                            } ?: "${results.size} of ${allImages.size} photos",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                    } else {
+                        Icon(
+                            Icons.Outlined.Search,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(22.dp),
                         )
                     }
-                },
-                actions = {
-                    if (!isModelInstalled && bannerDismissed) {
-                        IconButton(onClick = { bannerDismissed = false }) {
-                            Icon(Icons.Outlined.CloudDownload, contentDescription = "Download Offline AI Models")
+
+                    Box(
+                        contentAlignment = Alignment.CenterStart,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 10.dp),
+                    ) {
+                        if (queryText.isEmpty()) {
+                            Text(
+                                text = if (isModelInstalled) "Search photos (EN / فارسی)…" else "Search photos…",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        BasicTextField(
+                            value = queryText,
+                            onValueChange = onQueryTextChange,
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                color = MaterialTheme.colorScheme.onSurface,
+                            ),
+                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(
+                                onSearch = {
+                                    focusManager.clearFocus()
+                                    onSubmitQuery(queryText)
+                                },
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .onFocusChanged { isSearchFocused = it.isFocused },
+                        )
+                    }
+
+                    if (queryText.isNotEmpty() || activeSearchLabel != null) {
+                        IconButton(
+                            onClick = {
+                                focusManager.clearFocus()
+                                onClearSearch()
+                            },
+                            modifier = Modifier.size(36.dp),
+                        ) {
+                            Icon(Icons.Outlined.Close, contentDescription = "Clear search", modifier = Modifier.size(20.dp))
                         }
                     }
-                    IconButton(onClick = { showDiagnostics = true }) {
-                        Icon(Icons.Outlined.Info, contentDescription = "Device Benchmarks & Model Info")
+
+                    if (isModelInstalled) {
+                        IconButton(
+                            onClick = {
+                                focusManager.clearFocus()
+                                onPickImageSearch()
+                            },
+                            enabled = !isSearching,
+                            modifier = Modifier.size(36.dp),
+                        ) {
+                            Icon(
+                                Icons.Outlined.AddPhotoAlternate,
+                                contentDescription = "Search by Image",
+                                modifier = Modifier.size(21.dp),
+                            )
+                        }
                     }
-                    IconButton(onClick = { showFilterSheet = true }) {
+
+                    IconButton(
+                        onClick = {
+                            focusManager.clearFocus()
+                            showFilterSheet = true
+                        },
+                        modifier = Modifier.size(36.dp),
+                    ) {
                         BadgedBox(
                             badge = {
                                 if (activeFilterCount > 0) {
@@ -164,18 +246,107 @@ fun GalleryGridScreen(
                                 }
                             },
                         ) {
-                            Icon(Icons.Outlined.Tune, contentDescription = "Filters & Sorting")
+                            Icon(Icons.Outlined.Tune, contentDescription = "Filters & Sorting", modifier = Modifier.size(21.dp))
                         }
                     }
-                },
-            )
-        },
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-        ) {
+
+                    Box {
+                        IconButton(
+                            onClick = {
+                                focusManager.clearFocus()
+                                showOverflowMenu = true
+                            },
+                            modifier = Modifier.size(36.dp),
+                        ) {
+                            Icon(Icons.Outlined.MoreVert, contentDescription = "More options", modifier = Modifier.size(20.dp))
+                        }
+                        DropdownMenu(
+                            expanded = showOverflowMenu,
+                            onDismissRequest = { showOverflowMenu = false },
+                        ) {
+                            if (!isModelInstalled) {
+                                DropdownMenuItem(
+                                    text = { Text("Download Offline AI (214.75 MB)") },
+                                    leadingIcon = { Icon(Icons.Outlined.CloudDownload, contentDescription = null) },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        bannerDismissed = false
+                                    },
+                                )
+                            }
+                            DropdownMenuItem(
+                                text = { Text("Device Benchmarks & Info") },
+                                leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    showDiagnostics = true
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Focus-only Recent Searches dropdown — hidden during browsing so main screen stays uncluttered
+            if (isSearchFocused && recentQueries.isNotEmpty()) {
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 2.dp),
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 14.dp, end = 6.dp, top = 4.dp),
+                        ) {
+                            Text(
+                                text = "Recent searches",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            TextButton(onClick = onClearHistory) {
+                                Text("Clear", style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
+                        recentQueries.take(6).forEachIndexed { idx, recent ->
+                            if (idx > 0) HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        focusManager.clearFocus()
+                                        onQueryTextChange(recent)
+                                        onSubmitQuery(recent)
+                                    }
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                            ) {
+                                Icon(
+                                    Icons.Outlined.History,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    text = recent,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Optional, dismissible Offline AI setup banner
             if (!isModelInstalled && !bannerDismissed) {
                 ModelSetupBanner(
                     progress = downloadProgress,
@@ -185,73 +356,10 @@ fun GalleryGridScreen(
                 )
             }
 
-            OutlinedTextField(
-                value = queryText,
-                onValueChange = onQueryTextChange,
-                placeholder = {
-                    Text(
-                        if (isModelInstalled) {
-                            "Search English / فارسی or pick image…"
-                        } else {
-                            "Keyword search (or download AI for EN/FA semantic)…"
-                        },
-                    )
-                },
-                singleLine = true,
-                leadingIcon = {
-                    if (isSearching) {
-                        CircularProgressIndicator(
-                            strokeWidth = 2.dp,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    } else {
-                        Icon(Icons.Outlined.Search, contentDescription = null)
-                    }
-                },
-                trailingIcon = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (queryText.isNotEmpty() || activeSearchLabel != null) {
-                            IconButton(
-                                onClick = {
-                                    focusManager.clearFocus()
-                                    onClearSearch()
-                                },
-                            ) {
-                                Icon(Icons.Outlined.Close, contentDescription = "Clear search")
-                            }
-                        }
-                        IconButton(
-                            onClick = {
-                                focusManager.clearFocus()
-                                onPickImageSearch()
-                            },
-                            enabled = isModelInstalled && !isSearching,
-                        ) {
-                            Icon(
-                                Icons.Outlined.AddPhotoAlternate,
-                                contentDescription = "Search by Image",
-                            )
-                        }
-                    }
-                },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(
-                    onSearch = {
-                        focusManager.clearFocus()
-                        onSubmitQuery(queryText)
-                    },
-                ),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-            )
-
+            // Selected query image preview (shown only during Image-to-Image / Find Similar search)
             if (activeQueryImageModel != null) {
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    ),
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -269,112 +377,78 @@ fun GalleryGridScreen(
                             contentDescription = "Selected query image",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
-                                .size(48.dp)
+                                .size(42.dp)
                                 .clip(RoundedCornerShape(8.dp)),
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = activeSearchLabel ?: "Image Search",
                                 style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
+                                fontWeight = FontWeight.Medium,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = "Showing visually & semantically similar gallery photos",
+                                text = "${results.size} similar photos${lastLatencyMs?.let { " • ${it}ms" } ?: ""}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        IconButton(onClick = onClearSearch) {
-                            Icon(Icons.Outlined.Close, contentDescription = "Clear image query")
+                        IconButton(onClick = onClearSearch, modifier = Modifier.size(32.dp)) {
+                            Icon(Icons.Outlined.Close, contentDescription = "Clear image search", modifier = Modifier.size(18.dp))
                         }
                     }
                 }
             }
 
-            if (recentQueries.isNotEmpty()) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 12.dp, end = 4.dp),
-                ) {
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        items(recentQueries) { recent ->
-                            AssistChip(
-                                onClick = {
-                                    focusManager.clearFocus()
-                                    onQueryTextChange(recent)
-                                    onSubmitQuery(recent)
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        Icons.Outlined.History,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(16.dp),
-                                    )
-                                },
-                                label = { Text(recent, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            )
-                        }
-                    }
-                    IconButton(onClick = onClearHistory) {
-                        Icon(
-                            Icons.Outlined.DeleteOutline,
-                            contentDescription = "Clear search history",
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
-            } else if (isModelInstalled && activeSearchLabel == null) {
-                val starterQueries = remember { listOf("mountain lake", "فرش", "فنجان قهوه", "سگ", "city skyline") }
+            // Active search/filter summary pills (only shown when actively searching or filtering)
+            val hasActiveStrip = (activeSearchLabel != null && activeQueryImageModel == null) ||
+                filter.category != null || filter.dominantColor != null
+            if (hasActiveStrip) {
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    items(starterQueries) { sample ->
-                        AssistChip(
-                            onClick = {
-                                focusManager.clearFocus()
-                                onQueryTextChange(sample)
-                                onSubmitQuery(sample)
-                            },
-                            label = { Text(sample) },
-                        )
+                    if (activeSearchLabel != null && activeQueryImageModel == null) {
+                        item {
+                            val lat = lastLatencyMs?.let { " • ${it}ms" } ?: ""
+                            Text(
+                                text = "${results.size} results$lat",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(end = 4.dp),
+                            )
+                        }
+                    }
+                    filter.category?.let { cat ->
+                        item {
+                            InputChip(
+                                selected = true,
+                                onClick = { onFilterChange(filter.copy(category = null)) },
+                                label = { Text(cat) },
+                                trailingIcon = {
+                                    Icon(Icons.Outlined.Close, contentDescription = "Remove category filter", modifier = Modifier.size(16.dp))
+                                },
+                            )
+                        }
+                    }
+                    filter.dominantColor?.let { col ->
+                        item {
+                            InputChip(
+                                selected = true,
+                                onClick = { onFilterChange(filter.copy(dominantColor = null)) },
+                                label = { Text(col.replaceFirstChar { it.uppercase() }) },
+                                trailingIcon = {
+                                    Icon(Icons.Outlined.Close, contentDescription = "Remove color filter", modifier = Modifier.size(16.dp))
+                                },
+                            )
+                        }
                     }
                 }
             }
 
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                item {
-                    FilterChip(
-                        selected = filter.category == null,
-                        onClick = { onFilterChange(filter.copy(category = null)) },
-                        label = { Text("All") },
-                    )
-                }
-                items(categories) { category ->
-                    FilterChip(
-                        selected = filter.category == category,
-                        onClick = {
-                            onFilterChange(
-                                filter.copy(category = if (filter.category == category) null else category),
-                            )
-                        },
-                        label = { Text(category.replaceFirstChar { it.uppercase() }) },
-                    )
-                }
-            }
-
+            // Main photo grid or graceful empty state
             if (isNoMatch || results.isEmpty()) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -387,14 +461,14 @@ fun GalleryGridScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text(
-                            text = "No matching images found",
+                            text = "No matching photos found",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
                             text = bestRawSimilarity?.let {
                                 "Best similarity: ${"%.2f".format(it)} (below threshold ${"%.2f".format(filter.minSimilarity)})."
-                            } ?: "Try adjusting your query or clearing active category/color filters.",
+                            } ?: "Try adjusting your query or clearing active filters.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -418,14 +492,20 @@ fun GalleryGridScreen(
                 }
             } else {
                 LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 156.dp),
-                    contentPadding = PaddingValues(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    columns = GridCells.Adaptive(minSize = 114.dp),
+                    contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 84.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     items(results, key = { it.image.id }) { item ->
-                        GalleryThumbnailCard(result = item, onClick = { onImageClick(item.image.id) })
+                        GalleryThumbnailTile(
+                            result = item,
+                            onClick = {
+                                focusManager.clearFocus()
+                                onImageClick(item.image.id)
+                            },
+                        )
                     }
                 }
             }
@@ -463,7 +543,7 @@ fun GalleryGridScreen(
                     diagnostics.lastEndToEndMs?.let { Text("Last End-to-End Search: $it ms") }
                     Text("Heap Usage: ${"%.1f".format(diagnostics.nativeHeapMb)} MB")
                     Text(
-                        text = "Note: CLIP raw cosine similarity exhibits a modality gap (text–image matches typically 0.24–0.38; image–image 0.58–0.95).",
+                        text = "Note: Dual-Index Semantic Fusion blends CLIP visual cosine with high-confidence cross-lingual caption similarity.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp),
@@ -484,18 +564,16 @@ private fun ModelSetupBanner(
     onDownloadClick: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-        ),
-        shape = RoundedCornerShape(12.dp),
+    Surface(
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.50f),
+        shape = RoundedCornerShape(14.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 12.dp, vertical = 4.dp),
     ) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -503,14 +581,14 @@ private fun ModelSetupBanner(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    text = "Optional: Offline Multilingual AI (214.75 MB)",
-                    style = MaterialTheme.typography.titleSmall,
+                    text = "Offline Multilingual AI (214.75 MB)",
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
                 )
                 if (progress == null) {
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(28.dp)) {
-                        Icon(Icons.Outlined.Close, contentDescription = "Dismiss setup banner", modifier = Modifier.size(18.dp))
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
+                        Icon(Icons.Outlined.Close, contentDescription = "Dismiss", modifier = Modifier.size(16.dp))
                     }
                 }
             }
@@ -525,14 +603,14 @@ private fun ModelSetupBanner(
                 )
             } else {
                 Text(
-                    text = error ?: "Browsing, filters, keyword search & Find Similar already work offline. Download models to unlock Persian/English semantic & external image search.",
+                    text = error ?: "Optional one-time download for offline Persian/English semantic & image search.",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Button(onClick = onDownloadClick, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Outlined.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(
-                        text = if (error != null) "Retry Model Download" else "Download Offline Models (214.75 MB)",
+                        text = if (error != null) "Retry Download" else "Download Models",
                         modifier = Modifier.padding(start = 8.dp),
                     )
                 }
@@ -542,81 +620,41 @@ private fun ModelSetupBanner(
 }
 
 @Composable
-private fun GalleryThumbnailCard(
+private fun GalleryThumbnailTile(
     result: SearchResult,
     onClick: () -> Unit,
 ) {
     val image = result.image
-    Card(
-        shape = RoundedCornerShape(14.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
+            .clip(RoundedCornerShape(10.dp))
             .clickable(onClick = onClick),
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            AsyncImage(
-                model = image.imageModel,
-                contentDescription = image.caption.ifBlank { image.filename },
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
+        AsyncImage(
+            model = image.imageModel,
+            contentDescription = image.caption.ifBlank { image.filename },
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
 
-            result.similarity?.let { sim ->
-                Surface(
-                    color = Color.Black.copy(alpha = 0.72f),
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(6.dp),
-                ) {
-                    Text(
-                        text = "Similarity: ${"%.2f".format(sim)}",
-                        color = Color.White,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
-                    )
-                }
-            }
-
-            Box(
+        // Clean full-bleed photo while browsing; show subtle similarity pill only during active search
+        result.similarity?.let { sim ->
+            Surface(
+                color = Color.Black.copy(alpha = 0.68f),
+                shape = RoundedCornerShape(6.dp),
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.BottomCenter)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f)),
-                        ),
-                    )
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                    .align(Alignment.TopEnd)
+                    .padding(5.dp),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .clip(CircleShape)
-                            .background(parseHexColor(image.dominantColorHex)),
-                    )
-                    Surface(
-                        color = Color.White.copy(alpha = 0.20f),
-                        shape = RoundedCornerShape(6.dp),
-                    ) {
-                        Text(
-                            text = image.allCategories.joinToString(" · "),
-                            color = Color.White,
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                        )
-                    }
-                }
+                Text(
+                    text = "${"%.2f".format(sim)}",
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
+                )
             }
         }
     }

@@ -5,7 +5,7 @@
     {
       "id": "img_001",
       "filename": "nature_01.webp",
-      "category": "nature",
+      "category": "Mountains",
       "width": 1024,
       "height": 576,
       "file_size_bytes": 182222,
@@ -23,13 +23,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "nature"
+        "Mountains",
+        "Water & Ocean",
+        "Nature"
       ]
     },
     {
       "id": "img_002",
       "filename": "nature_02.webp",
-      "category": "nature",
+      "category": "Mountains",
       "width": 1024,
       "height": 576,
       "file_size_bytes": 95896,
@@ -47,13 +49,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "nature"
+        "Mountains",
+        "Water & Ocean",
+        "Nature"
       ]
     },
     {
       "id": "img_003",
       "filename": "nature_03.webp",
-      "category": "nature",
+      "category": "Travel",
       "width": 1024,
       "height": 682,
       "file_size_bytes": 91918,
@@ -71,13 +75,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "nature"
+        "Travel",
+        "Nature",
+        "Night & Sunset"
       ]
     },
     {
       "id": "img_004",
       "filename": "nature_04.webp",
-      "category": "nature",
+      "category": "Forest",
       "width": 1024,
       "height": 634,
       "file_size_bytes": 247818,
@@ -95,13 +101,14 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "nature"
+        "Forest",
+        "Nature"
       ]
     },
     {
       "id": "img_005",
       "filename": "nature_05.webp",
-      "category": "nature",
+      "category": "Outdoor Activities",
       "width": 683,
       "height": 1024,
       "file_size_bytes": 259114,
@@ -119,13 +126,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "nature"
+        "Outdoor Activities",
+        "Nature",
+        "Travel"
       ]
     },
     {
       "id": "img_006",
       "filename": "nature_06.webp",
-      "category": "nature",
+      "category": "Outdoor Activities",
       "width": 768,
       "height": 1024,
       "file_size_bytes": 301630,
@@ -143,13 +152,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "nature"
+        "Outdoor Activities",
+        "Desert",
+        "Nature"
       ]
     },
     {
       "id": "img_007",
       "filename": "nature_07.webp",
-      "category": "nature",
+      "category": "Desert",
       "width": 1024,
       "height": 754,
       "file_size_bytes": 106688,
@@ -167,13 +178,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "nature"
+        "Desert"
       ]
     },
     {
       "id": "img_008",
       "filename": "nature_08.webp",
-      "category": "nature",
+      "category": "Desert",
       "width": 1024,
       "height": 768,
       "file_size_bytes": 101618,
@@ -191,13 +202,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "nature"
+        "Desert"
       ]
     },
     {
       "id": "img_009",
       "filename": "nature_09.webp",
-      "category": "nature",
+      "category": "Night & Sunset",
       "width": 1024,
       "height": 576,
       "file_size_bytes": 69708,
@@ -215,13 +226,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "nature"
+        "Night & Sunset",
+        "Water & Ocean",
+        "Nature"
       ]
     },
     {
       "id": "img_010",
       "filename": "nature_10.webp",
-      "category": "nature",
+      "category": "Water & Ocean",
       "width": 1024,
       "height": 682,
       "file_size_bytes": 187862,
@@ -239,13 +252,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "nature"
+        "Water & Ocean"
       ]
     },
     {
       "id": "img_011",
       "filename": "animals_01.webp",
-      "category": "animals",
+      "category": "Pets",
       "width": 1024,
       "height": 1024,
       "file_size_bytes": 79738,
@@ -263,13 +276,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "animals"
+        "Pets",
+        "Animals",
+        "Night & Sunset"
       ]
     },
     {
       "id": "img_012",
       "filename": "animals_02.webp",
-      "category": "animals",
+      "category": "Pets",
       "width": 819,
       "height": 1024,
       "file_size_bytes": 94048,
@@ -287,13 +302,14 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "animals"
+        "Pets",
+        "Animals"
       ]
     },
     {
       "id": "img_013",
       "filename": "animals_03.webp",
-      "category": "animals",
+      "category": "Pets",
       "width": 747,
       "height": 1024,
       "file_size_bytes": 51522,
@@ -311,13 +327,14 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "animals"
+        "Pets",
+        "Sports"
       ]
     },
     {
       "id": "img_014",
       "filename": "animals_04.webp",
-      "category": "animals",
+      "category": "Animals",
       "width": 1024,
       "height": 617,
       "file_size_bytes": 196938,
@@ -335,13 +352,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "animals"
+        "Animals",
+        "Wildlife",
+        "Historical"
       ]
     },
     {
       "id": "img_015",
       "filename": "animals_05.webp",
-      "category": "animals",
+      "category": "Nature",
       "width": 1024,
       "height": 682,
       "file_size_bytes": 39588,
@@ -359,13 +378,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "animals"
+        "Nature",
+        "Wildlife",
+        "Forest"
       ]
     },
     {
       "id": "img_016",
       "filename": "animals_06.webp",
-      "category": "animals",
+      "category": "Wildlife",
       "width": 1024,
       "height": 576,
       "file_size_bytes": 55680,
@@ -383,13 +404,14 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "animals"
+        "Wildlife",
+        "Nature"
       ]
     },
     {
       "id": "img_017",
       "filename": "animals_07.webp",
-      "category": "animals",
+      "category": "Vehicles & Transport",
       "width": 1024,
       "height": 624,
       "file_size_bytes": 130192,
@@ -407,13 +429,14 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "animals"
+        "Vehicles & Transport",
+        "Outdoor Activities"
       ]
     },
     {
       "id": "img_018",
       "filename": "animals_08.webp",
-      "category": "animals",
+      "category": "Historical",
       "width": 1024,
       "height": 693,
       "file_size_bytes": 87860,
@@ -431,13 +454,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "animals"
+        "Historical"
       ]
     },
     {
       "id": "img_019",
       "filename": "animals_09.webp",
-      "category": "animals",
+      "category": "Historical",
       "width": 1024,
       "height": 654,
       "file_size_bytes": 131322,
@@ -455,13 +478,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "animals"
+        "Historical"
       ]
     },
     {
       "id": "img_020",
       "filename": "animals_10.webp",
-      "category": "animals",
+      "category": "Historical",
       "width": 1024,
       "height": 682,
       "file_size_bytes": 68650,
@@ -479,13 +502,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "animals"
+        "Historical"
       ]
     },
     {
       "id": "img_021",
       "filename": "architecture_01.webp",
-      "category": "architecture",
+      "category": "Pottery & Crafts",
       "width": 681,
       "height": 1024,
       "file_size_bytes": 124112,
@@ -503,13 +526,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "architecture"
+        "Pottery & Crafts",
+        "Interior",
+        "Historical"
       ]
     },
     {
       "id": "img_022",
       "filename": "architecture_02.webp",
-      "category": "architecture",
+      "category": "Sculpture",
       "width": 681,
       "height": 1024,
       "file_size_bytes": 129894,
@@ -527,13 +552,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "architecture"
+        "Sculpture"
       ]
     },
     {
       "id": "img_023",
       "filename": "architecture_03.webp",
-      "category": "architecture",
+      "category": "Bridges",
       "width": 1024,
       "height": 682,
       "file_size_bytes": 248046,
@@ -551,14 +576,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "architecture",
-        "nature"
+        "Bridges",
+        "Forest",
+        "Architecture"
       ]
     },
     {
       "id": "img_024",
       "filename": "architecture_04.webp",
-      "category": "architecture",
+      "category": "Cityscape",
       "width": 767,
       "height": 1024,
       "file_size_bytes": 118856,
@@ -576,13 +602,14 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "architecture"
+        "Cityscape",
+        "Bridges"
       ]
     },
     {
       "id": "img_025",
       "filename": "architecture_05.webp",
-      "category": "architecture",
+      "category": "Cityscape",
       "width": 1024,
       "height": 682,
       "file_size_bytes": 76850,
@@ -600,13 +627,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "architecture"
+        "Cityscape"
       ]
     },
     {
       "id": "img_026",
       "filename": "architecture_06.webp",
-      "category": "architecture",
+      "category": "Cityscape",
       "width": 1024,
       "height": 680,
       "file_size_bytes": 138348,
@@ -624,13 +651,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "architecture"
+        "Cityscape"
       ]
     },
     {
       "id": "img_027",
       "filename": "architecture_07.webp",
-      "category": "architecture",
+      "category": "Pottery & Crafts",
       "width": 1022,
       "height": 1024,
       "file_size_bytes": 245966,
@@ -648,13 +675,14 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "architecture"
+        "Pottery & Crafts",
+        "Sculpture"
       ]
     },
     {
       "id": "img_028",
       "filename": "architecture_08.webp",
-      "category": "architecture",
+      "category": "Sculpture",
       "width": 1024,
       "height": 1023,
       "file_size_bytes": 253758,
@@ -672,13 +700,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "architecture"
+        "Sculpture",
+        "Pottery & Crafts",
+        "Textiles & Carpets"
       ]
     },
     {
       "id": "img_029",
       "filename": "architecture_09.webp",
-      "category": "architecture",
+      "category": "Street",
       "width": 1024,
       "height": 672,
       "file_size_bytes": 68640,
@@ -696,13 +726,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "architecture"
+        "Street",
+        "Historical",
+        "Vehicles & Transport"
       ]
     },
     {
       "id": "img_030",
       "filename": "architecture_10.webp",
-      "category": "architecture",
+      "category": "Cityscape",
       "width": 1024,
       "height": 606,
       "file_size_bytes": 78686,
@@ -720,13 +752,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "architecture"
+        "Cityscape",
+        "Market",
+        "Architecture"
       ]
     },
     {
       "id": "img_031",
       "filename": "food_01.webp",
-      "category": "food",
+      "category": "Bakery & Dessert",
       "width": 850,
       "height": 786,
       "file_size_bytes": 92516,
@@ -744,13 +778,14 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "food"
+        "Bakery & Dessert",
+        "Food & Drink"
       ]
     },
     {
       "id": "img_032",
       "filename": "food_02.webp",
-      "category": "food",
+      "category": "Food & Drink",
       "width": 1024,
       "height": 682,
       "file_size_bytes": 59228,
@@ -768,13 +803,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "food"
+        "Food & Drink",
+        "Bakery & Dessert",
+        "Market"
       ]
     },
     {
       "id": "img_033",
       "filename": "food_03.webp",
-      "category": "food",
+      "category": "Market",
       "width": 1024,
       "height": 682,
       "file_size_bytes": 152750,
@@ -792,13 +829,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "food"
+        "Market"
       ]
     },
     {
       "id": "img_034",
       "filename": "food_04.webp",
-      "category": "food",
+      "category": "Coffee & Cafe",
       "width": 1024,
       "height": 768,
       "file_size_bytes": 76222,
@@ -816,13 +853,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "food"
+        "Coffee & Cafe"
       ]
     },
     {
       "id": "img_035",
       "filename": "food_05.webp",
-      "category": "food",
+      "category": "Coffee & Cafe",
       "width": 704,
       "height": 1024,
       "file_size_bytes": 50434,
@@ -840,13 +877,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "food"
+        "Coffee & Cafe"
       ]
     },
     {
       "id": "img_036",
       "filename": "food_06.webp",
-      "category": "food",
+      "category": "Bakery & Dessert",
       "width": 576,
       "height": 1024,
       "file_size_bytes": 80876,
@@ -864,13 +901,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "food"
+        "Bakery & Dessert"
       ]
     },
     {
       "id": "img_037",
       "filename": "food_07.webp",
-      "category": "food",
+      "category": "Art & Culture",
       "width": 756,
       "height": 1008,
       "file_size_bytes": 49250,
@@ -888,13 +925,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "food"
+        "Art & Culture",
+        "Pets",
+        "Painting"
       ]
     },
     {
       "id": "img_038",
       "filename": "food_08.webp",
-      "category": "food",
+      "category": "Food & Drink",
       "width": 1024,
       "height": 768,
       "file_size_bytes": 40824,
@@ -912,13 +951,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "food"
+        "Food & Drink",
+        "Bakery & Dessert",
+        "Coffee & Cafe"
       ]
     },
     {
       "id": "img_039",
       "filename": "food_09.webp",
-      "category": "food",
+      "category": "Bakery & Dessert",
       "width": 1024,
       "height": 768,
       "file_size_bytes": 32040,
@@ -936,13 +977,14 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "food"
+        "Bakery & Dessert",
+        "Food & Drink"
       ]
     },
     {
       "id": "img_040",
       "filename": "food_10.webp",
-      "category": "food",
+      "category": "Bakery & Dessert",
       "width": 1024,
       "height": 682,
       "file_size_bytes": 74006,
@@ -960,13 +1002,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "food"
+        "Bakery & Dessert"
       ]
     },
     {
       "id": "img_041",
       "filename": "sports_01.webp",
-      "category": "sports",
+      "category": "Sports",
       "width": 768,
       "height": 1024,
       "file_size_bytes": 138738,
@@ -984,13 +1026,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "sports"
+        "Sports"
       ]
     },
     {
       "id": "img_042",
       "filename": "sports_02.webp",
-      "category": "sports",
+      "category": "Sports",
       "width": 1024,
       "height": 683,
       "file_size_bytes": 115302,
@@ -1008,13 +1050,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "sports"
+        "Sports",
+        "Outdoor Activities",
+        "Winter Sports"
       ]
     },
     {
       "id": "img_043",
       "filename": "sports_03.webp",
-      "category": "sports",
+      "category": "Outdoor Activities",
       "width": 768,
       "height": 1024,
       "file_size_bytes": 227842,
@@ -1032,13 +1076,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "sports"
+        "Outdoor Activities"
       ]
     },
     {
       "id": "img_044",
       "filename": "sports_04.webp",
-      "category": "sports",
+      "category": "Outdoor Activities",
       "width": 1024,
       "height": 768,
       "file_size_bytes": 206500,
@@ -1056,13 +1100,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "sports"
+        "Outdoor Activities"
       ]
     },
     {
       "id": "img_045",
       "filename": "sports_05.webp",
-      "category": "sports",
+      "category": "Mountains",
       "width": 1024,
       "height": 682,
       "file_size_bytes": 177284,
@@ -1080,14 +1124,14 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "sports",
-        "nature"
+        "Mountains",
+        "Outdoor Activities"
       ]
     },
     {
       "id": "img_046",
       "filename": "sports_06.webp",
-      "category": "sports",
+      "category": "Outdoor Activities",
       "width": 1024,
       "height": 683,
       "file_size_bytes": 202422,
@@ -1105,14 +1149,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "sports",
-        "nature"
+        "Outdoor Activities"
       ]
     },
     {
       "id": "img_047",
       "filename": "sports_07.webp",
-      "category": "sports",
+      "category": "Winter Sports",
       "width": 1024,
       "height": 768,
       "file_size_bytes": 126738,
@@ -1130,13 +1173,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "sports"
+        "Winter Sports"
       ]
     },
     {
       "id": "img_048",
       "filename": "sports_08.webp",
-      "category": "sports",
+      "category": "Winter Sports",
       "width": 1024,
       "height": 768,
       "file_size_bytes": 123154,
@@ -1154,14 +1197,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "sports",
-        "nature"
+        "Winter Sports"
       ]
     },
     {
       "id": "img_049",
       "filename": "sports_09.webp",
-      "category": "sports",
+      "category": "Outdoor Activities",
       "width": 1024,
       "height": 682,
       "file_size_bytes": 183874,
@@ -1179,13 +1221,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "sports"
+        "Outdoor Activities",
+        "Sports",
+        "Winter Sports"
       ]
     },
     {
       "id": "img_050",
       "filename": "sports_10.webp",
-      "category": "sports",
+      "category": "Sports",
       "width": 1000,
       "height": 717,
       "file_size_bytes": 122666,
@@ -1203,13 +1247,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "sports"
+        "Sports",
+        "Outdoor Activities",
+        "Historical"
       ]
     },
     {
       "id": "img_051",
       "filename": "art_01.webp",
-      "category": "art",
+      "category": "Pottery & Crafts",
       "width": 1024,
       "height": 682,
       "file_size_bytes": 41836,
@@ -1227,13 +1273,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "art"
+        "Pottery & Crafts"
       ]
     },
     {
       "id": "img_052",
       "filename": "art_02.webp",
-      "category": "art",
+      "category": "Market",
       "width": 1024,
       "height": 621,
       "file_size_bytes": 63530,
@@ -1251,13 +1297,15 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "art"
+        "Market",
+        "Painting",
+        "Cityscape"
       ]
     },
     {
       "id": "img_053",
       "filename": "art_03.webp",
-      "category": "art",
+      "category": "Painting",
       "width": 1024,
       "height": 794,
       "file_size_bytes": 80620,
@@ -1275,13 +1323,14 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "art"
+        "Painting",
+        "Historical"
       ]
     },
     {
       "id": "img_054",
       "filename": "art_04.webp",
-      "category": "art",
+      "category": "Sculpture",
       "width": 683,
       "height": 1024,
       "file_size_bytes": 29138,
@@ -1299,13 +1348,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "art"
+        "Sculpture"
       ]
     },
     {
       "id": "img_055",
       "filename": "art_05.webp",
-      "category": "art",
+      "category": "Sculpture",
       "width": 682,
       "height": 1024,
       "file_size_bytes": 66236,
@@ -1323,13 +1372,14 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "art"
+        "Sculpture",
+        "Pottery & Crafts"
       ]
     },
     {
       "id": "img_056",
       "filename": "art_06.webp",
-      "category": "art",
+      "category": "Music",
       "width": 1024,
       "height": 682,
       "file_size_bytes": 116110,
@@ -1347,13 +1397,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "art"
+        "Music"
       ]
     },
     {
       "id": "img_057",
       "filename": "art_07.webp",
-      "category": "art",
+      "category": "Music",
       "width": 1024,
       "height": 684,
       "file_size_bytes": 28704,
@@ -1371,13 +1421,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "art"
+        "Music"
       ]
     },
     {
       "id": "img_058",
       "filename": "art_08.webp",
-      "category": "art",
+      "category": "Textiles & Carpets",
       "width": 862,
       "height": 1024,
       "file_size_bytes": 191826,
@@ -1395,13 +1445,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "art"
+        "Textiles & Carpets"
       ]
     },
     {
       "id": "img_059",
       "filename": "art_09.webp",
-      "category": "art",
+      "category": "Textiles & Carpets",
       "width": 835,
       "height": 1024,
       "file_size_bytes": 180844,
@@ -1419,13 +1469,13 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "art"
+        "Textiles & Carpets"
       ]
     },
     {
       "id": "img_060",
       "filename": "art_10.webp",
-      "category": "art",
+      "category": "Textiles & Carpets",
       "width": 825,
       "height": 1024,
       "file_size_bytes": 187280,
@@ -1443,7 +1493,7 @@
       "modified": true,
       "modifications": "EXIF-normalized, resized to <=1024px longest edge, converted to WebP (quality=80)",
       "categories": [
-        "art"
+        "Textiles & Carpets"
       ]
     }
   ],
