@@ -29,20 +29,16 @@ class ClipImagePreprocessorTest {
     }
 
     @Test
-    fun queryPromptFormatterWrapsShortEnAndFaQueriesAndLeavesLongQueriesUnchanged() {
-        val enShort = QueryPromptFormatter.format("dog")
-        assertTrue(enShort.wasTemplated)
-        assertEquals("a photo of a dog", enShort.textForEncoder)
-        assertEquals(QueryPromptFormatter.SHORT_QUERY_THRESHOLD, enShort.defaultThreshold, 1e-5f)
+    fun queryPromptFormatterBuildsTwoPromptEnsembleForEnAndFa() {
+        val en = QueryPromptFormatter.format("dog")
+        assertEquals(2, en.prompts.size)
+        assertEquals("dog", en.prompts[0].text)
+        assertEquals("a photo of dog", en.prompts[1].text)
+        assertEquals(QueryPromptFormatter.DEFAULT_RELATIVE_MARGIN, en.relativeMargin, 1e-5f)
 
-        val faShort = QueryPromptFormatter.format("فرش")
-        assertTrue(faShort.wasTemplated)
-        assertEquals("عکس یک فرش", faShort.textForEncoder)
-        assertEquals(QueryPromptFormatter.SHORT_QUERY_THRESHOLD, faShort.defaultThreshold, 1e-5f)
-
-        val enLong = QueryPromptFormatter.format("white dog running on green grass")
-        assertFalse(enLong.wasTemplated)
-        assertEquals("white dog running on green grass", enLong.textForEncoder)
-        assertEquals(QueryPromptFormatter.LONG_QUERY_THRESHOLD, enLong.defaultThreshold, 1e-5f)
+        val fa = QueryPromptFormatter.format("فرش")
+        assertEquals(2, fa.prompts.size)
+        assertEquals("فرش", fa.prompts[0].text)
+        assertEquals("عکس فرش", fa.prompts[1].text)
     }
 }

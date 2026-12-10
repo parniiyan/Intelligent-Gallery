@@ -252,7 +252,7 @@ fun FilterSortSheet(
                             )
                             Slider(
                                 value = filter.minSimilarity,
-                                onValueChange = { onFilterChange(filter.copy(minSimilarity = it)) },
+                                onValueChange = { onFilterChange(filter.copy(minSimilarity = it, relativeMargin = null)) },
                                 valueRange = 0f..0.90f,
                             )
                         }

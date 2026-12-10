@@ -274,6 +274,7 @@ private fun IntelligentGalleryApp(
                 filter = filter.copy(
                     sortOption = SortOption.SIMILARITY,
                     minSimilarity = SearchEngine.PROVISIONAL_IMAGE_THRESHOLD,
+                    relativeMargin = null,
                     topK = filter.topK.coerceAtMost(20),
                 )
                 diagnostics = diagnostics.copy(
@@ -385,7 +386,7 @@ private fun IntelligentGalleryApp(
                 scope.launch {
                     val t0 = System.nanoTime()
                     val encodedResult = runCatching {
-                        withContext(Dispatchers.Default) { encoder.encode(formatted.textForEncoder) }
+                        withContext(Dispatchers.Default) { encoder.encodeEnsemble(formatted.prompts) }
                     }
                     isSearching = false
                     encodedResult.onSuccess { (vec, encodeMs) ->
@@ -396,6 +397,7 @@ private fun IntelligentGalleryApp(
                         filter = filter.copy(
                             sortOption = SortOption.SIMILARITY,
                             minSimilarity = formatted.defaultThreshold,
+                            relativeMargin = formatted.relativeMargin,
                             topK = filter.topK.coerceAtMost(20),
                         )
                         diagnostics = diagnostics.copy(
@@ -463,7 +465,7 @@ private fun IntelligentGalleryApp(
                     )
                 },
                 onShowClosestAnyway = {
-                    filter = filter.copy(minSimilarity = 0f, topK = 10)
+                    filter = filter.copy(minSimilarity = 0f, relativeMargin = null, topK = 10)
                 },
                 onClearHistory = {
                     historyRepository.clear()
@@ -502,6 +504,7 @@ private fun IntelligentGalleryApp(
                             filter = filter.copy(
                                 sortOption = SortOption.SIMILARITY,
                                 minSimilarity = SearchEngine.PROVISIONAL_IMAGE_THRESHOLD,
+                                relativeMargin = null,
                                 topK = 15,
                             )
                             navController.popBackStack()

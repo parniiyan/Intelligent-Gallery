@@ -73,6 +73,15 @@ class SearchEngineTest {
         assertTrue(noMatch.isNoMatch)
         assertTrue(noMatch.results.isEmpty())
         assertEquals(0.0f, noMatch.bestRawSimilarity!!, 1e-4f)
+
+        // Relative Top-1 margin filtering drops noisy tail images (0.60 is 0.40 below best 1.00 > margin 0.025)
+        val tight = SearchEngine.searchByVector(
+            queryVector = floatArrayOf(1f, 0f, 0f),
+            images = images,
+            index = index,
+            filter = FilterState(minSimilarity = 0.24f, relativeMargin = 0.025f, topK = 10),
+        )
+        assertEquals(listOf("img_001"), tight.results.map { it.image.id })
     }
 
     @Test

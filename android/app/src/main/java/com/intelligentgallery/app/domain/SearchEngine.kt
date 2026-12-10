@@ -14,6 +14,7 @@ data class FilterState(
     val categories: Set<String> = emptySet(),
     val dominantColors: Set<String> = emptySet(),
     val minSimilarity: Float = SearchEngine.DEFAULT_RUNTIME_TEXT_THRESHOLD,
+    val relativeMargin: Float? = null,
     val topK: Int = 20,
     val sortOption: SortOption = SortOption.SIMILARITY,
 )
@@ -36,9 +37,9 @@ object SearchEngine {
     /** User-friendly default runtime text threshold balancing casual EN/FA queries ("a man standing") vs no-match rejection. */
     const val DEFAULT_RUNTIME_TEXT_THRESHOLD: Float = 0.240f
 
-    /** Caption boost parameters empirically verified (100% EN/FA R@1, BalAcc 0.958 vs 0.917 visual-only). */
-    const val CAPTION_BOOST_THRESHOLD: Float = 0.65f
-    const val CAPTION_BOOST_WEIGHT: Float = 0.12f
+    /** Caption boost parameters empirically verified on the 100-photo gallery (FA R@1=1.000, MRR=1.000). */
+    const val CAPTION_BOOST_THRESHOLD: Float = 0.75f
+    const val CAPTION_BOOST_WEIGHT: Float = 0.08f
 
     /** Independent image-to-image default calibrated from gallery same-vs-diff category cosine distribution (p90 diff=0.566). */
     const val PROVISIONAL_IMAGE_THRESHOLD: Float = 0.58f
@@ -81,9 +82,14 @@ object SearchEngine {
             )
         }
         val bestRaw = scored.maxOfOrNull { it.similarity ?: Float.NEGATIVE_INFINITY }
+        val effectiveMin = if (filter.relativeMargin != null && bestRaw != null && bestRaw.isFinite()) {
+            maxOf(filter.minSimilarity, bestRaw - filter.relativeMargin)
+        } else {
+            filter.minSimilarity
+        }
 
         val filtered = filterAndSort(scored, filter)
-            .filter { (it.similarity ?: 0f) >= filter.minSimilarity }
+            .filter { (it.similarity ?: 0f) >= effectiveMin }
             .take(filter.topK.coerceAtLeast(1))
 
         return SearchOutput(
@@ -108,9 +114,14 @@ object SearchEngine {
             )
         }
         val bestRaw = scored.maxOfOrNull { it.similarity ?: Float.NEGATIVE_INFINITY }
+        val effectiveMin = if (filter.relativeMargin != null && bestRaw != null && bestRaw.isFinite()) {
+            maxOf(filter.minSimilarity, bestRaw - filter.relativeMargin)
+        } else {
+            filter.minSimilarity
+        }
 
         val filtered = filterAndSort(scored, filter)
-            .filter { (it.similarity ?: 0f) >= filter.minSimilarity }
+            .filter { (it.similarity ?: 0f) >= effectiveMin }
             .take(filter.topK.coerceAtLeast(1))
 
         return SearchOutput(

@@ -70,6 +70,27 @@ class OnnxTextEncoder(
         }
     }
 
+    /** Encodes a weighted multi-prompt CLIP ensemble and returns the L2-normalized vector + total ms. */
+    fun encodeEnsemble(prompts: List<WeightedPrompt>): Pair<FloatArray, Long> {
+        require(prompts.isNotEmpty()) { "Prompt list cannot be empty" }
+        if (prompts.size == 1) return encode(prompts.first().text)
+
+        val t0 = System.nanoTime()
+        var acc: FloatArray? = null
+        for (p in prompts) {
+            val (vec, _) = encode(p.text)
+            if (acc == null) {
+                acc = FloatArray(vec.size) { i -> vec[i] * p.weight }
+            } else {
+                for (i in vec.indices) acc[i] += vec[i] * p.weight
+            }
+        }
+        val combined = checkNotNull(acc)
+        EmbeddingIndex.l2NormalizeInPlace(combined)
+        val totalMs = (System.nanoTime() - t0) / 1_000_000L
+        return combined to totalMs
+    }
+
     override fun close() {
         session?.close()
         session = null
