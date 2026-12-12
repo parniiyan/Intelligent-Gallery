@@ -4,6 +4,7 @@ import com.intelligentgallery.app.data.GalleryImage
 import kotlin.math.sqrt
 
 enum class SortOption(val label: String) {
+    RECENTLY_ADDED("Recently Added"),
     SIMILARITY("Similarity"),
     FILE_SIZE_DESC("Largest File"),
     RESOLUTION_DESC("Highest Resolution"),
@@ -146,6 +147,11 @@ object SearchEngine {
         }
 
         return when (filter.sortOption) {
+            SortOption.RECENTLY_ADDED -> narrowed.sortedWith(
+                compareByDescending<SearchResult> { it.image.isUserAdded }
+                    .thenByDescending { if (it.image.isUserAdded) it.image.id else "" }
+                    .thenBy { it.image.filename },
+            )
             SortOption.SIMILARITY -> narrowed.sortedByDescending { it.similarity ?: Float.NEGATIVE_INFINITY }
             SortOption.FILE_SIZE_DESC -> narrowed.sortedByDescending { it.image.fileSizeBytes }
             SortOption.RESOLUTION_DESC -> narrowed.sortedByDescending { it.image.pixelCount }

@@ -34,11 +34,12 @@ class ClipImagePreprocessorTest {
         assertEquals(2, en.prompts.size)
         assertEquals("dog", en.prompts[0].text)
         assertEquals("a photo of dog", en.prompts[1].text)
-        assertEquals(QueryPromptFormatter.DEFAULT_RELATIVE_MARGIN, en.relativeMargin, 1e-5f)
+        assertEquals(QueryPromptFormatter.SINGLE_WORD_RELATIVE_MARGIN, en.relativeMargin, 1e-5f)
 
-        val fa = QueryPromptFormatter.format("فرش")
+        val fa = QueryPromptFormatter.format("مرد ایستاده")
         assertEquals(2, fa.prompts.size)
-        assertEquals("فرش", fa.prompts[0].text)
-        assertEquals("عکس فرش", fa.prompts[1].text)
+        assertEquals("مرد ایستاده", fa.prompts[0].text)
+        assertEquals("عکس مرد ایستاده", fa.prompts[1].text)
+        assertEquals(QueryPromptFormatter.MULTI_WORD_RELATIVE_MARGIN, fa.relativeMargin, 1e-5f)
     }
 }

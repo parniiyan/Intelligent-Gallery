@@ -155,7 +155,7 @@ private fun IntelligentGalleryApp(
     var activeQueryImageModel by remember { mutableStateOf<Any?>(null) }
     var activeKeywordFallback by remember { mutableStateOf<String?>(null) }
     var isSearching by remember { mutableStateOf(false) }
-    var filter by remember { mutableStateOf(FilterState(sortOption = SortOption.FILENAME_ASC, topK = 100)) }
+    var filter by remember { mutableStateOf(FilterState(sortOption = SortOption.RECENTLY_ADDED, topK = 100)) }
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
@@ -460,7 +460,7 @@ private fun IntelligentGalleryApp(
                     activeQueryImageModel = null
                     activeKeywordFallback = null
                     filter = filter.copy(
-                        sortOption = if (filter.sortOption == SortOption.SIMILARITY) SortOption.FILENAME_ASC else filter.sortOption,
+                        sortOption = if (filter.sortOption == SortOption.SIMILARITY) SortOption.RECENTLY_ADDED else filter.sortOption,
                         topK = maxOf(100, loadedImages.size),
                     )
                 },
@@ -474,7 +474,7 @@ private fun IntelligentGalleryApp(
                 onFilterChange = { filter = it },
                 onResetFilters = {
                     filter = FilterState(
-                        sortOption = if (isSimilaritySearchActive) SortOption.SIMILARITY else SortOption.FILENAME_ASC,
+                        sortOption = if (isSimilaritySearchActive) SortOption.SIMILARITY else SortOption.RECENTLY_ADDED,
                         topK = if (isSimilaritySearchActive) 20 else maxOf(100, loadedImages.size),
                     )
                 },

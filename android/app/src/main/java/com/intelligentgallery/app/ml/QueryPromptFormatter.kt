@@ -16,11 +16,13 @@ data class FormattedQuery(
  * English and Persian queries. Empirically lifts Persian R@1 on the 100-photo gallery to 1.000.
  */
 object QueryPromptFormatter {
-    const val DEFAULT_THRESHOLD: Float = 0.240f
-    const val DEFAULT_RELATIVE_MARGIN: Float = 0.025f
+    const val DEFAULT_THRESHOLD: Float = 0.248f
+    const val SINGLE_WORD_RELATIVE_MARGIN: Float = 0.025f
+    const val MULTI_WORD_RELATIVE_MARGIN: Float = 0.038f
 
     fun format(rawQuery: String, baseThreshold: Float = DEFAULT_THRESHOLD): FormattedQuery {
         val trimmed = rawQuery.trim()
+        val wordCount = trimmed.split(Regex("\\s+")).count { it.isNotEmpty() }
         val isPersianOrArabic = trimmed.any { it in '\u0600'..'\u06FF' || it in '\uFB50'..'\uFDFF' }
         val templated = if (isPersianOrArabic) {
             "عکس $trimmed"
@@ -33,7 +35,7 @@ object QueryPromptFormatter {
                 WeightedPrompt(text = templated, weight = 0.55f),
             ),
             defaultThreshold = baseThreshold,
-            relativeMargin = DEFAULT_RELATIVE_MARGIN,
+            relativeMargin = if (wordCount >= 2) MULTI_WORD_RELATIVE_MARGIN else SINGLE_WORD_RELATIVE_MARGIN,
         )
     }
 }

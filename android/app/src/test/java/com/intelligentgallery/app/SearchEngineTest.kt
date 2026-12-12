@@ -117,6 +117,16 @@ class SearchEngineTest {
             filter = FilterState(sortOption = SortOption.RESOLUTION_DESC),
         )
         assertEquals(listOf("img_003", "img_002", "img_001"), byResolution.map { it.image.id })
+
+        // TC-27: Recently Added places newest user-added photos at the very top
+        val userOld = images[0].copy(id = "user_1000", filename = "user_1000.webp", isUserAdded = true)
+        val userNew = images[0].copy(id = "user_2000", filename = "user_2000.webp", isUserAdded = true)
+        val recentlyAdded = SearchEngine.filterAndSort(
+            items = (images + listOf(userOld, userNew)).map { com.intelligentgallery.app.domain.SearchResult(it, similarity = null) },
+            filter = FilterState(sortOption = SortOption.RECENTLY_ADDED),
+        )
+        assertEquals("user_2000", recentlyAdded[0].image.id)
+        assertEquals("user_1000", recentlyAdded[1].image.id)
     }
 
     @Test
