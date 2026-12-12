@@ -64,6 +64,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -94,6 +95,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import coil.compose.AsyncImage
 import com.intelligentgallery.app.data.GalleryImage
+import com.intelligentgallery.app.data.ThresholdSettings
 import com.intelligentgallery.app.domain.FilterState
 import com.intelligentgallery.app.domain.SearchResult
 import com.intelligentgallery.app.ml.DeviceDiagnostics
@@ -120,6 +122,9 @@ fun GalleryGridScreen(
     downloadProgress: DownloadProgress?,
     downloadError: String?,
     diagnostics: DeviceDiagnostics,
+    thresholds: ThresholdSettings,
+    onThresholdsChange: (ThresholdSettings) -> Unit,
+    onResetThresholds: () -> Unit,
     onDismissBanner: () -> Unit,
     onShowBanner: () -> Unit,
     onStartModelDownload: () -> Unit,
@@ -159,6 +164,7 @@ fun GalleryGridScreen(
     var showFilterSheet by remember { mutableStateOf(false) }
     var showDiagnostics by remember { mutableStateOf(false) }
     var showSimilarityInfo by remember { mutableStateOf(false) }
+    var showThresholdsDialog by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
     var isSearchFocused by remember { mutableStateOf(false) }
 
@@ -356,6 +362,14 @@ fun GalleryGridScreen(
                                     },
                                 )
                             }
+                            DropdownMenuItem(
+                                text = { Text("Search Thresholds") },
+                                leadingIcon = { Icon(Icons.Outlined.Tune, contentDescription = null) },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    showThresholdsDialog = true
+                                },
+                            )
                             DropdownMenuItem(
                                 text = { Text("About Similarity Scores") },
                                 leadingIcon = { Icon(Icons.Outlined.HelpOutline, contentDescription = null) },
@@ -632,6 +646,74 @@ fun GalleryGridScreen(
             onFilterChange = onFilterChange,
             onReset = onResetFilters,
             onDismiss = { showFilterSheet = false },
+        )
+    }
+
+    if (showThresholdsDialog) {
+        AlertDialog(
+            onDismissRequest = { showThresholdsDialog = false },
+            title = { Text("Search & Tagging Thresholds") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column {
+                        Text(
+                            text = "Text Search Threshold: ${"%.2f".format(thresholds.textSearchThreshold)}",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        Text(
+                            text = "English & Persian searches (lower = more results, higher = stricter).",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Slider(
+                            value = thresholds.textSearchThreshold,
+                            onValueChange = { onThresholdsChange(thresholds.copy(textSearchThreshold = it)) },
+                            valueRange = ThresholdSettings.TEXT_MIN..ThresholdSettings.TEXT_MAX,
+                        )
+                    }
+                    Column {
+                        Text(
+                            text = "Image Similarity Threshold: ${"%.2f".format(thresholds.imageSearchThreshold)}",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        Text(
+                            text = "Image-to-Image search & Find Similar photos.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Slider(
+                            value = thresholds.imageSearchThreshold,
+                            onValueChange = { onThresholdsChange(thresholds.copy(imageSearchThreshold = it)) },
+                            valueRange = ThresholdSettings.IMAGE_MIN..ThresholdSettings.IMAGE_MAX,
+                        )
+                    }
+                    Column {
+                        Text(
+                            text = "Auto-Tag Sensitivity: ${"%.2f".format(thresholds.autoTagThreshold)}",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        Text(
+                            text = "Automatic categories & captions when adding new photos (+).",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Slider(
+                            value = thresholds.autoTagThreshold,
+                            onValueChange = { onThresholdsChange(thresholds.copy(autoTagThreshold = it)) },
+                            valueRange = ThresholdSettings.AUTO_TAG_MIN..ThresholdSettings.AUTO_TAG_MAX,
+                        )
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onResetThresholds) { Text("Reset Defaults") }
+            },
+            confirmButton = {
+                TextButton(onClick = { showThresholdsDialog = false }) { Text("Done") }
+            },
         )
     }
 

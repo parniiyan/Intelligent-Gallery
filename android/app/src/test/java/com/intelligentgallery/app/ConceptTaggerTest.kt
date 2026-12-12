@@ -1,5 +1,6 @@
 package com.intelligentgallery.app
 
+import com.intelligentgallery.app.data.ThresholdSettings
 import com.intelligentgallery.app.domain.ConceptBankMeta
 import com.intelligentgallery.app.domain.ConceptTagger
 import com.intelligentgallery.app.domain.EmbeddingIndex
@@ -52,5 +53,39 @@ class ConceptTaggerTest {
         val res = tagger.tagPhoto(floatArrayOf(1f, 0f))
         assertEquals(listOf("Cityscape"), res.categories)
         assertEquals("A photo of a city skyline.", res.caption)
+    }
+
+    @Test
+    fun respectsCustomThemeThresholdAndClampsSettings() {
+        val clamped = ThresholdSettings(
+            textSearchThreshold = 0.01f,
+            imageSearchThreshold = 0.99f,
+            autoTagThreshold = 0.50f,
+        ).clamped()
+        assertEquals(ThresholdSettings.TEXT_MIN, clamped.textSearchThreshold, 1e-5f)
+        assertEquals(ThresholdSettings.IMAGE_MAX, clamped.imageSearchThreshold, 1e-5f)
+        assertEquals(ThresholdSettings.AUTO_TAG_MAX, clamped.autoTagThreshold, 1e-5f)
+
+        val meta = ConceptBankMeta(
+            version = "1.0.0",
+            dim = 2,
+            themes = listOf("Nature", "Forest"),
+            subjects = listOf("trees"),
+            settings = listOf("outdoors"),
+        )
+        val idx = EmbeddingIndex(
+            dim = 2,
+            vectors = arrayOf(
+                floatArrayOf(0.28f, 0.96f), // sim with (1, 0) = 0.28
+                floatArrayOf(0.26f, 0.966f), // sim with (1, 0) = 0.26 (within 0.025 of 0.28)
+                floatArrayOf(0.25f, 0.968f),
+                floatArrayOf(0.25f, 0.968f),
+            ),
+        )
+        val tagger = ConceptTagger(meta, idx)
+        val relaxed = tagger.tagPhoto(floatArrayOf(1f, 0f), themeThreshold = 0.20f)
+        val strict = tagger.tagPhoto(floatArrayOf(1f, 0f), themeThreshold = 0.27f)
+        assertEquals(listOf("Nature", "Forest"), relaxed.categories)
+        assertEquals(listOf("Nature"), strict.categories)
     }
 }

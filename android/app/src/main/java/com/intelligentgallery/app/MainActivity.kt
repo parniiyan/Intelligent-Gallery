@@ -38,6 +38,8 @@ import com.intelligentgallery.app.data.GalleryImage
 import com.intelligentgallery.app.data.GalleryRepository
 import com.intelligentgallery.app.data.SearchHistoryRepository
 import com.intelligentgallery.app.data.SharedPrefsHistoryStorage
+import com.intelligentgallery.app.data.ThresholdPreferences
+import com.intelligentgallery.app.data.ThresholdSettings
 import com.intelligentgallery.app.data.UserGalleryRepository
 import com.intelligentgallery.app.domain.ConceptTagger
 import com.intelligentgallery.app.domain.EmbeddingIndex
@@ -76,6 +78,7 @@ class MainActivity : ComponentActivity() {
         val repository = GalleryRepository(applicationContext)
         val userGalleryRepository = UserGalleryRepository(File(filesDir, "user_gallery"))
         val historyRepository = SearchHistoryRepository(SharedPrefsHistoryStorage(applicationContext))
+        val thresholdPreferences = ThresholdPreferences(applicationContext)
         val downloadManager = ModelDownloadManager(File(filesDir, "models"))
         val manifest = ModelDownloadManager.loadManifestFromAssets(applicationContext)
 
@@ -85,6 +88,7 @@ class MainActivity : ComponentActivity() {
                     repository = repository,
                     userGalleryRepository = userGalleryRepository,
                     historyRepository = historyRepository,
+                    thresholdPreferences = thresholdPreferences,
                     downloadManager = downloadManager,
                     manifest = manifest,
                 )
@@ -118,6 +122,7 @@ private fun IntelligentGalleryApp(
     repository: GalleryRepository,
     userGalleryRepository: UserGalleryRepository,
     historyRepository: SearchHistoryRepository,
+    thresholdPreferences: ThresholdPreferences,
     downloadManager: ModelDownloadManager,
     manifest: ModelManifest,
 ) {
@@ -155,6 +160,7 @@ private fun IntelligentGalleryApp(
     var activeQueryImageModel by remember { mutableStateOf<Any?>(null) }
     var activeKeywordFallback by remember { mutableStateOf<String?>(null) }
     var isSearching by remember { mutableStateOf(false) }
+    var thresholds by remember { mutableStateOf(thresholdPreferences.load()) }
     var filter by remember { mutableStateOf(FilterState(sortOption = SortOption.RECENTLY_ADDED, topK = 100)) }
 
     LaunchedEffect(Unit) {
@@ -208,7 +214,7 @@ private fun IntelligentGalleryApp(
                     try {
                         val (imgVec, encodeMs) = vEncoder.encode(bmp)
                         // Open-vocabulary zero-shot dynamic multi-category + composed caption
-                        val autoTag = tagger.tagPhoto(imgVec)
+                        val autoTag = tagger.tagPhoto(imgVec, themeThreshold = thresholds.autoTagThreshold)
                         val capVec = tEncoder?.let { runCatching { it.encode(autoTag.caption).first }.getOrNull() }
                         userGalleryRepository.saveUserBitmapAndEntry(
                             bitmap = bmp,
@@ -273,7 +279,7 @@ private fun IntelligentGalleryApp(
                 activeVectorQuery = ActiveVectorQuery("Image Search", vec, VectorSearchMode.IMAGE_VISUAL)
                 filter = filter.copy(
                     sortOption = SortOption.SIMILARITY,
-                    minSimilarity = SearchEngine.PROVISIONAL_IMAGE_THRESHOLD,
+                    minSimilarity = thresholds.imageSearchThreshold,
                     relativeMargin = null,
                     topK = filter.topK.coerceAtMost(20),
                 )
@@ -382,7 +388,10 @@ private fun IntelligentGalleryApp(
             val encoder = textEncoder
             if (encoder != null) {
                 isSearching = true
-                val formatted = QueryPromptFormatter.format(trimmed)
+                val formatted = QueryPromptFormatter.format(trimmed, baseThreshold = thresholds.textSearchThreshold)
+                val isCustomTextThreshold = kotlin.math.abs(
+                    thresholds.textSearchThreshold - ThresholdSettings.DEFAULT_TEXT_THRESHOLD,
+                ) > 0.005f
                 scope.launch {
                     val t0 = System.nanoTime()
                     val encodedResult = runCatching {
@@ -397,7 +406,7 @@ private fun IntelligentGalleryApp(
                         filter = filter.copy(
                             sortOption = SortOption.SIMILARITY,
                             minSimilarity = formatted.defaultThreshold,
-                            relativeMargin = formatted.relativeMargin,
+                            relativeMargin = if (isCustomTextThreshold) null else formatted.relativeMargin,
                             topK = filter.topK.coerceAtMost(20),
                         )
                         diagnostics = diagnostics.copy(
@@ -439,6 +448,47 @@ private fun IntelligentGalleryApp(
                 downloadProgress = downloadProgress,
                 downloadError = downloadError,
                 diagnostics = diagnostics,
+                thresholds = thresholds,
+                onThresholdsChange = { updated ->
+                    val safe = updated.clamped()
+                    thresholds = safe
+                    thresholdPreferences.save(safe)
+                    // Immediately reflect threshold changes on any active search
+                    when (activeVectorQuery?.mode) {
+                        VectorSearchMode.TEXT_DUAL -> {
+                            filter = filter.copy(
+                                minSimilarity = safe.textSearchThreshold,
+                                relativeMargin = null,
+                            )
+                        }
+                        VectorSearchMode.IMAGE_VISUAL -> {
+                            filter = filter.copy(
+                                minSimilarity = safe.imageSearchThreshold,
+                                relativeMargin = null,
+                            )
+                        }
+                        null -> Unit
+                    }
+                },
+                onResetThresholds = {
+                    val defaults = thresholdPreferences.reset()
+                    thresholds = defaults
+                    when (activeVectorQuery?.mode) {
+                        VectorSearchMode.TEXT_DUAL -> {
+                            filter = filter.copy(
+                                minSimilarity = defaults.textSearchThreshold,
+                                relativeMargin = QueryPromptFormatter.MULTI_WORD_RELATIVE_MARGIN,
+                            )
+                        }
+                        VectorSearchMode.IMAGE_VISUAL -> {
+                            filter = filter.copy(
+                                minSimilarity = defaults.imageSearchThreshold,
+                                relativeMargin = null,
+                            )
+                        }
+                        null -> Unit
+                    }
+                },
                 onDismissBanner = { bannerDismissed = true },
                 onShowBanner = { bannerDismissed = false },
                 onStartModelDownload = startDownload,
@@ -503,7 +553,7 @@ private fun IntelligentGalleryApp(
                             )
                             filter = filter.copy(
                                 sortOption = SortOption.SIMILARITY,
-                                minSimilarity = SearchEngine.PROVISIONAL_IMAGE_THRESHOLD,
+                                minSimilarity = thresholds.imageSearchThreshold,
                                 relativeMargin = null,
                                 topK = 15,
                             )

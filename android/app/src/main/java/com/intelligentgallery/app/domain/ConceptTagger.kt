@@ -24,7 +24,14 @@ class ConceptTagger(
     private val subjectOffset = meta.themes.size
     private val settingOffset = meta.themes.size + meta.subjects.size
 
-    fun tagPhoto(visionEmbedding: FloatArray): AutoTagResult {
+    fun tagPhoto(
+        visionEmbedding: FloatArray,
+        themeThreshold: Float = DEFAULT_THEME_THRESHOLD,
+    ): AutoTagResult {
+        val safeThemeThreshold = themeThreshold.coerceIn(0.15f, 0.35f)
+        val subjectThreshold = (safeThemeThreshold - 0.015f).coerceIn(0.14f, 0.32f)
+        val settingThreshold = (safeThemeThreshold + 0.010f).coerceIn(0.16f, 0.36f)
+
         // 1. Dynamic multi-category themes (1 to 3 matching themes, zero hardcoded 6-folder buckets)
         val themeScores = meta.themes.indices.map { i ->
             meta.themes[i] to SearchEngine.cosineSimilarity(visionEmbedding, conceptIndex.vectorAt(themeOffset + i))
@@ -33,7 +40,7 @@ class ConceptTagger(
         val bestThemeScore = themeScores.firstOrNull()?.second ?: 0f
         val categories = themeScores
             .take(3)
-            .filter { it.second >= bestThemeScore - 0.025f && it.second >= 0.235f }
+            .filter { it.second >= bestThemeScore - 0.025f && it.second >= safeThemeThreshold }
             .map { it.first }
             .ifEmpty { listOfNotNull(themeScores.firstOrNull()?.first) }
             .ifEmpty { listOf("Uncategorized") }
@@ -47,14 +54,14 @@ class ConceptTagger(
             .map { i -> meta.settings[i] to SearchEngine.cosineSimilarity(visionEmbedding, conceptIndex.vectorAt(settingOffset + i)) }
             .maxByOrNull { it.second }
 
-        val subjectPhrase = if (bestSubject != null && bestSubject.second >= 0.22f) {
+        val subjectPhrase = if (bestSubject != null && bestSubject.second >= subjectThreshold) {
             bestSubject.first
         } else {
             categories.first().lowercase()
         }
 
         val settingPhrase = bestSetting?.takeIf { (phrase, score) ->
-            score >= 0.245f && !hasWordOverlap(subjectPhrase, phrase)
+            score >= settingThreshold && !hasWordOverlap(subjectPhrase, phrase)
         }?.first
 
         val caption = buildString {
@@ -83,6 +90,7 @@ class ConceptTagger(
     }
 
     companion object {
+        const val DEFAULT_THEME_THRESHOLD: Float = 0.235f
         private val json = Json { ignoreUnknownKeys = true }
 
         fun fromBytes(metaJson: String, fp16Bytes: ByteArray): ConceptTagger {
