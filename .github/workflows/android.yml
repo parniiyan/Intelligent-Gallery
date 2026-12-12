@@ -112,7 +112,7 @@ jobs:
           "$APKSIGNER" verify --verbose "$APK"
           ls -lh "$APK"
           stat -c "%s bytes" "$APK"
-          cp "$APK" /tmp/IntelligentGallery-v1.0.0-arm64.apk
+          cp "$APK" /tmp/PixelMind-arm64.apk
 
       - name: Clean up temporary keystore
         if: always()
@@ -122,10 +122,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
-          path: /tmp/IntelligentGallery-v1.0.0-arm64.apk
+          path: /tmp/PixelMind-arm64.apk
 
       - name: Publish GitHub Release (on version tags)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: /tmp/IntelligentGallery-v1.0.0-arm64.apk
+          files: /tmp/PixelMind-arm64.apk

@@ -4,7 +4,7 @@
 
 ## 1. Direct APK Download & QR Code
 - **Direct Download Link (Latest Signed Release):**  
-  https://github.com/parniiyan/Intelligent-Gallery/releases/latest/download/IntelligentGallery-v1.0.0-arm64.apk
+  https://github.com/parniiyan/Intelligent-Gallery/releases/latest/download/PixelMind-arm64.apk
 - **Releases Page:**  
   https://github.com/parniiyan/Intelligent-Gallery/releases
 
@@ -13,7 +13,7 @@
 ---
 
 ## 2. Quick Install Steps (2–3 Minutes)
-1. Scan the QR code above (or open the direct APK link on your Android phone) and download `IntelligentGallery-v1.0.0-arm64.apk`.
+1. Scan the QR code above (or open the direct APK link on your Android phone) and download `PixelMind-arm64.apk`.
 2. Tap the downloaded APK → if prompted, allow **Install unknown apps** → tap **Install**.
 3. Open **PixelMind**:
    - **Immediate Offline Mode (0 MB extra download):** Browse all **100 curated open-license photos**, tap any photo for details & **Tap-to-Zoom** full-screen viewer, filter by **32 dynamic categories** & **17 colored dominant color swatches** (multi-select), sort (`Recently Added`, `Largest File`, `Highest Resolution`, `Filename`), run offline keyword search, and use **Find Similar Images**.
@@ -54,4 +54,4 @@ Release signing credentials are **never committed to Git**. Using a single persi
    git tag v1.0.0
    git push origin v1.0.0
    ```
-   GitHub Actions runs all JVM tests, builds the R8-shrunk signed release APK, verifies its signature with `apksigner verify`, and publishes `IntelligentGallery-v1.0.0-arm64.apk` to GitHub Releases so `docs/install_qr.png` works immediately.
+   GitHub Actions runs all JVM tests, builds the R8-shrunk signed release APK, verifies its signature with `apksigner verify`, and publishes `PixelMind-arm64.apk` to GitHub Releases so `docs/install_qr.png` works immediately.
