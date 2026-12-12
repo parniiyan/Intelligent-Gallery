@@ -73,8 +73,8 @@
 
 ## Milestone 8: Release APK Signing, Footprint Audit, Distribution & Academic Deliverables
 - [x] Configure R8 code/resource shrinking and secure release signing via GitHub Actions Secrets (no secrets in Git or CI logs) and verify APK signature with `apksigner verify` before publishing
-- [x] Measure and document final **APK download size**, **model storage (`214.75 MB`)**, **dataset storage (`7.02 MB`)**, and **additional storage (`<2 MB`)**, explaining the `onnxruntime-android` native `.so` overhead vs. the 20–30 MB target
-- [x] Add multi-category support, automatic zero-shot multi-category & caption tagging for user-added device photos, optional/dismissible model download banner, and casual-query threshold tuning (`0.235`)
+- [x] Measure and document final **APK download size**, **model storage (`214.75 MB`)**, **dataset storage (`12.78 MB` for 100 WebP + FP16 visual/caption/concept indexes)**, and **additional storage (`<2 MB`)**, explaining the `onnxruntime-android` + 100-photo overhead vs. the 20–30 MB target
+- [x] Complete final UX & precision polish: Lumina Gallery branding + custom adaptive icon, 100-photo dataset, 32 dynamic open-vocab categories, 17 perceptual colors, Dual-Index Semantic Fusion + 2-prompt ensembling, Tap-to-Zoom viewer, focus-only search history, BackHandler, scroll-to-top, draggable fast-scrollbar, and `Recently Added` default sort
 - [x] Generate direct download link + scannable QR code in `docs/INSTALL.md` (`docs/install_qr.png`)
 - [x] Finalize `docs/REPORT_NOTES.md` summarizing architecture trade-offs, `EXPERIMENTS.md` benchmark tables, physical device metrics, caption audit, score interpretation, and limitations
-- [/] **Checkpoint 8 Final Review** (Tag `v1.0.0` once Release Secrets are configured on GitHub)
+- [x] **Checkpoint 8 Final Review** — Ready to tag `v1.0.0` once Release Secrets are added on GitHub

@@ -1,25 +1,24 @@
-# Academic Report & Presentation Notes
+# Academic Report & Presentation Notes — Lumina Gallery
 
-> Concise, evidence-backed reference for the 3–5 page multimedia AI project report and presentation.
+> Concise, evidence-backed reference for the 3–5 page multimedia AI project report and presentation.  
+> **App Name:** Lumina Gallery · **Author:** Parniyan Arif · **Platform:** Android (`minSdk 26`, `targetSdk 35`, `arm64-v8a`)
 
 ---
 
 ## 1. System Architecture & Engineering Trade-Offs (ADRs)
 - **ADR-001 (Native Kotlin + Jetpack Compose, `minSdk 26`, `arm64-v8a`):** Chosen over Flutter and React Native for smallest runtime overhead, direct JNI bindings to ONNX Runtime without bridge latency, and native Persian RTL layout support.
-- **ADR-002 (Hybrid Execution: Offline Indexing + On-Device Query Inference):** Pre-computing captions, dominant colors, and 60×512 gallery embeddings (`61.4 KB` FP16) offline eliminates heavy phone indexing/captioning, while on-device ONNX Runtime query inference guarantees 100% offline demos with zero API cold-start or rate-limit failures on a \$0 budget.
-- **ADR-003 (Thin APK + Optional Verified First-Launch Model Download):** Keeps the APK lightweight by hosting the `214.75 MB` quantized ONNX bundle on GitHub Releases (`models-v1.0.0`), installed atomically with free-space checks, HTTP `Range` resume, and SHA-256 verification.
+- **ADR-002 (Hybrid Execution: Offline Indexing + On-Device Query Inference):** Pre-computing gallery visual/caption embeddings (`200 KB` FP16 for 100 photos) and open-vocabulary concept vectors (`165 KB`) offline eliminates heavy phone indexing, while on-device ONNX Runtime query inference guarantees **100% offline** demos with zero API cold-start or rate-limit failures on a \$0 budget.
+- **ADR-003 (Thin APK + Optional Verified First-Launch Model Download):** Keeps the APK lightweight by hosting the `214.75 MB` quantized ONNX bundle on GitHub Releases (`models-v1.0.0`), installed atomically with free-space checks, HTTP `Range` resume, and SHA-256 verification. The download is optional/dismissible so browsing, multi-select filtering, sorting, keyword search, and Find Similar work offline immediately.
 - **ADR-004 (Option A2 — Native Multilingual DistilBERT-CLIP INT8):** Selected empirically over SigLIP 2 Base and Translate+CLIP after discovering severe INT8 vision quantization degradation in SigLIP 2 and severe MT corpus bias in Translate+CLIP.
 
 ---
 
-## 2. Dataset Curation, Licensing & Auto-Captioning
-- **Dataset (`dataset/metadata.json`, `SOURCES.md`):** 60 Wikimedia Commons photographs across 6 balanced categories (`nature`, `animals`, `architecture`, `food`, `sports`, `art` — 10 each, 5 sub-themes/category), strictly filtered through an open-redistribution license whitelist (`CC0`, `Public Domain`, `CC BY 2.0/3.0/4.0`, `CC BY-SA 2.0/3.0/4.0`). Resized to `<=1024px` WebP (`6.96 MB` total, avg `118.8 KB/img`) with HSV dominant color extraction and multi-category support.
-- **Auto-Captioning (`eval/caption_evaluation.md`):** Generated offline with `Salesforce/blip-image-captioning-base` (commit `82a37760`, `BSD-3-Clause`, avg `2976 ms/img` CPU). Visual audit of 10 sampled images documented real BLIP failure modes:
-  1. Subword truncation glitch (`img_014`: *"Two gis in a zoo"* for two giraffes).
-  2. Beam-search phrase repetition (`img_031`: *"plates of food and plates of food"*).
-  3. Prior-driven hallucination (`img_011`: hallucinated *"table"* under an indoor cat portrait).
-  4. Coarse dish descriptions (`img_031` omits pizza/cake).
-  - **Takeaway:** Auto-captions are valuable metadata in Image Details, but dense CLIP visual embeddings are essential for accurate retrieval.
+## 2. Dataset Curation, Licensing, Dynamic Categories & Auto-Captioning
+- **Dataset (`dataset/metadata.json` v2.0.0, `SOURCES.md`):** **100 verified Wikimedia Commons photographs** (`12.42 MB` total WebP, `<=1024px`, `quality=80`), strictly filtered through an open-redistribution license whitelist (`CC0`, `Public Domain`, `CC BY 2.0/3.0/4.0`, `CC BY-SA 2.0/3.0/4.0`) with full URL, author, license, attribution, retrieval date, and modification provenance.
+- **Dynamic Content-Driven Categorization & Unified Captioning (`ConceptTagger`, `165 KB` FP16):**
+  - Replaced hardcoded developer category buckets with an **open-vocabulary 165-concept CLIP bank** (35 broad themes, 110 subjects, 20 settings), automatically discovering **32 emergent multi-category labels** across the 100 photos and composing clean, deduplicated captions in `< 2 ms` offline.
+  - Newly added user device photos (`+` FAB) use the **exact same `vision_int8.onnx` + `ConceptTagger`** pipeline to automatically assign multi-categories, compose a caption, extract 17-color perceptual dominant color, and persist visual + caption embeddings locally.
+- **Caption Quality Audit (`eval/caption_evaluation.md`):** Evaluated offline `Salesforce/blip-image-captioning-base` (commit `82a37760`, `BSD-3-Clause`) vs. open-vocabulary CLIP tagging across 10 visually inspected images, documenting BLIP token glitches (`"Two gis in a zoo"` for giraffes), beam-search repetition, and prior-driven hallucinations.
 
 ---
 
@@ -37,25 +36,25 @@ Evaluated on our locked 30-query paired FA/EN benchmark (`eval/queries_fa_en.jso
 ### Key Analytical Takeaways for the Report
 1. **Desktop FP32 ≠ Mobile INT8 Winner:** SigLIP 2 led in FP32 (`FA R@1 = 0.958`), but dynamic QUInt8 quantization degraded its vision tower (`0.760` cosine parity), dropping Persian R@1 by **-20.8%**. DistilBERT-CLIP INT8 remained near-lossless (`0.976`/`0.997`) and outperformed SigLIP 2 INT8 by **+16.7% FA R@1** while being **41% smaller** and **8.2× faster**.
 2. **Translation Error Propagation (Approach B):** `opus-mt-mul-en` exhibited severe religious-corpus bias on Persian phrases (e.g., `آبشار روی صخره‌ها` → *"And the waters prevailed upon the rock face"*), collapsing Persian retrieval to `R@1 = 0.292` and adding `1345 ms` latency.
-3. **Cross-Modal Alignment Provenance:** `clip-ViT-B-32-multilingual-v1` is explicitly distilled onto `openai/clip-vit-base-patch32`, confirmed empirically by a **`+0.1485`** matched vs. mismatched caption–image cosine margin (`0.3063` vs. `0.1578`) and `0.767` exact 1-of-60 caption→image R@1.
-4. **Untuned Held-Out Threshold Validation (`eval/heldout_fa_en.json`, `n=16`):** The benchmark-calibrated threshold (`0.2664`) achieved **100% no-match rejection** (0% FP on both EN & FA) and `100%` FA R@1, with a small-sample caveat documented.
-5. **CLIP Modality Gap & Score Interpretation:** Raw cosine similarity is displayed as `Similarity: 0.XX` (never as calibrated `%` confidence). Due to the CLIP Modality Gap, strong text–image matches score `0.24–0.38` while strong image–image matches score `0.58–0.95` (independent image-to-image threshold `0.58`, calibrated from `3,540` gallery pairs). Short 1–2 word EN/FA queries use CLIP prompt templating (`"a photo of a <q>"` / `"عکس یک <q>"`) and a forgiving runtime default (`0.235`) to handle casual queries (`"dog"`, `"سگ"`, `"فرش"`, `"a man standing"`).
+3. **Dual-Index Semantic Fusion + 2-Prompt Ensembling + Relative Margin Filtering:**
+   - Averaging the raw query (`0.45`) with a language-aware CLIP template (`"a photo of <q>"` / `"عکس <q>"`, `0.55`) + a high-confidence caption boost (`0.08 × max(0, capSim - 0.75)`) raised Persian `R@1` on the **100-photo gallery** from `0.917 → 1.000` (`MRR = 1.000`).
+   - Relative Top-1 margin filtering (`0.025` single-word, `0.038` multi-word, default floor `0.248`) removes unrelated tail noise while cleanly rejecting no-match queries (`فضانورد در فضا` `0.242`, `astronaut in space` `0.235`).
+4. **CLIP Modality Gap & Score Interpretation:** Raw cosine similarity is displayed (never as calibrated `%` confidence). Due to the CLIP Modality Gap, strong text–image matches score **`0.25–0.40`** while strong image–image matches score **`0.58–0.95`** (independent image-to-image threshold `0.58`, calibrated from `3,540` gallery pairs).
 
 ---
 
 ## 4. Physical Android Device Measurements
 Measured on physical `arm64-v8a` Android hardware (`onnxruntime-android:1.20.0`, `v1.0.0` model bundle):
 - **Text Model Cold Load:** `2010 ms` (one-time per session)
-- **Cold Text Inference:** **`29 ms`** · **Warm Text Inference:** **`24 ms`**
-- **End-to-End Text Search (tokenize + ONNX + cosine + rank + filter):** **`61 ms`**
+- **Cold Text Inference:** **`29 ms`** · **Warm Text Inference:** **`24 ms`** (~`48 ms` for 2-prompt ensemble)
+- **End-to-End Text Search:** **`61 ms`**
 - **Observed Heap Usage (JVM + Native):** **`397.8 MB`** (well within 3 GB RAM target)
 - **Model Bundle Storage (Verified SHA-256):** **`214.75 MB`**
-- **Debug APK Size (Unminified + ORT):** **`43.81 MB`** (vs. `25.08 MB` M4 baseline before adding ONNX Runtime)
+- **Bundled Dataset Assets (100 WebP + FP16 visual/caption/concept indexes):** **`12.8 MB`**
 
 ---
 
 ## 5. Documented Limitations & Future Work
-- **APK Size vs. Target:** Full `onnxruntime-android` adds ~18 MB native `.so` overhead to guarantee all opset-17 quantized operators run reliably; a custom reduced ORT build could trim ~8–10 MB further.
-- **Small Evaluation Sample:** The 60-image gallery and 16-query held-out split provide clear qualitative and comparative signals, but threshold calibration would benefit from a larger (>500 image) benchmark.
-- **On-Device Captioning for User-Added Photos:** Because BLIP-base (~990 MB) is too heavy for 3 GB phones, user-added device photos use lightweight zero-shot CLIP neighbor-assisted multi-category & caption tagging rather than generative VLM captioning.
-- **Persian Idioms & Rare Entities:** DistilBERT multilingual occasionally ranks visually adjacent scenes #1 and exact match #2 on nuanced Persian descriptions (`FA R@1 = 0.917`, `FA R@5 = 1.000`).
+- **APK Size vs. Target:** Full `onnxruntime-android` (`~18 MB` native `.so`) + 100 bundled WebP photos (`12.42 MB`) puts the APK above the initial 20–30 MB target; a custom reduced ORT build or lazy gallery image streaming could trim ~15–20 MB further.
+- **Small Evaluation Sample:** The 30-query benchmark and 16-query held-out split provide clear comparative signals, but larger benchmarks (>500 images) would tighten threshold confidence intervals.
+- **Generic Persian Pose/Action Phrases:** Lightweight DistilBERT-CLIP excels on concrete objects/scenes (`FA R@1 = 1.00` on benchmark) but scores lower on abstract/generic Persian phrases without exact visual matches (e.g., `"مرد ایستاده"` `0.242`, mitigated via the 1-tap `"Show Closest"` fallback). Upgrading text-to-image to FP16-gallery + INT8-text **SigLIP 2 Base** is a strong future extension.
