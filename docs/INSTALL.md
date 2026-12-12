@@ -1,4 +1,4 @@
-# Installation Guide — Lumina Gallery
+# Installation Guide — PixelMind
 
 **Author:** Parniyan Arif · **Platform:** Android 8.0+ (API 26+, `arm64-v8a`, 3 GB RAM recommended)
 
@@ -8,14 +8,14 @@
 - **Releases Page:**  
   https://github.com/parniiyan/Intelligent-Gallery/releases
 
-![Scan to download Lumina Gallery APK](install_qr.png)
+![Scan to download PixelMind APK](install_qr.png)
 
 ---
 
 ## 2. Quick Install Steps (2–3 Minutes)
 1. Scan the QR code above (or open the direct APK link on your Android phone) and download `IntelligentGallery-v1.0.0-arm64.apk`.
 2. Tap the downloaded APK → if prompted, allow **Install unknown apps** → tap **Install**.
-3. Open **Lumina Gallery**:
+3. Open **PixelMind**:
    - **Immediate Offline Mode (0 MB extra download):** Browse all **100 curated open-license photos**, tap any photo for details & **Tap-to-Zoom** full-screen viewer, filter by **32 dynamic categories** & **17 colored dominant color swatches** (multi-select), sort (`Recently Added`, `Largest File`, `Highest Resolution`, `Filename`), run offline keyword search, and use **Find Similar Images**.
    - **Optional Multilingual AI Mode (one-time `214.75 MB` SHA-256 verified download):** Tap **Download Models** in the setup banner (or `⋮ → Download Offline AI`) to unlock 100% offline **Persian & English Dual-Index semantic search**, **Photo Picker Image-to-Image search**, and **`+` Add Device Photo** with automatic on-device multi-category & caption tagging.
 

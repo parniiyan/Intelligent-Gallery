@@ -1,7 +1,7 @@
-# Academic Report & Presentation Notes — Lumina Gallery
+# Academic Report & Presentation Notes — PixelMind
 
 > Concise, evidence-backed reference for the 3–5 page multimedia AI project report and presentation.  
-> **App Name:** Lumina Gallery · **Author:** Parniyan Arif · **Platform:** Android (`minSdk 26`, `targetSdk 35`, `arm64-v8a`)
+> **App Name:** PixelMind · **Author:** Parniyan Arif · **Platform:** Android (`minSdk 26`, `targetSdk 35`, `arm64-v8a`)
 
 ---
 

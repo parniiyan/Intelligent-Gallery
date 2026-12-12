@@ -668,7 +668,7 @@ fun GalleryGridScreen(
     if (showDiagnostics) {
         AlertDialog(
             onDismissRequest = { showDiagnostics = false },
-            title = { Text("Lumina Gallery — Benchmarks") },
+            title = { Text("PixelMind — Benchmarks") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
